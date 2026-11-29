@@ -350,6 +350,8 @@ tfoot th{color:#24715e}
     </div>
   </section>
   <section class="panel" id="panel-tariffs"><div class="card"><h3>Tarife je Liegenschaft</h3><p class="muted small">Preise in Rappen pro kWh. Die Einstellungen werden in Firestore gespeichert.</p><div class="field"><label for="tariffProperty">Liegenschaft</label><select id="tariffProperty"></select></div><div class="grid two"><div class="field"><label for="gridRp">Netzstrom Rp./kWh</label><input id="gridRp" type="number" min="0" step="0.01" value="0"></div><div class="field"><label for="solarRp">Solarstrom Rp./kWh</label><input id="solarRp" type="number" min="0" step="0.01" value="0"></div><div class="field"><label for="reductionMode">Reduktionsart</label><select id="reductionMode"><option value="percent">Rabatt in Prozent</option><option value="fixed">Pauschalabzug CHF</option></select></div><div class="field"><label for="reductionValue">Reduktion</label><input id="reductionValue" type="number" min="0" step="0.01" value="0"></div></div><div class="grid two"><div class="field"><label for="meterRent">Zählermiete CHF pro Rechnung</label><input id="meterRent" type="number" min="0" step="0.05" value="0"></div><div class="field"><label for="payDays">Zahlungsfrist (Tage)</label><input id="payDays" type="number" min="0" step="1" value="30"></div></div>
+<div class="sec-title">Easee (Elektroauto-Laden)</div><p class="muted small">Tarife für den Easee-Ladestrom. Leer lassen = es gelten die normalen Netz- und Solarstrom-Tarife oben.</p>
+<div class="grid two"><div class="field"><label for="easeeSolarRp">Easee Solarstrom Rp./kWh</label><input id="easeeSolarRp" type="number" min="0" step="0.01" placeholder="wie Solarstrom oben"></div><div class="field"><label for="easeeGridRp">Easee Netzstrom Rp./kWh</label><input id="easeeGridRp" type="number" min="0" step="0.01" placeholder="wie Netzstrom oben"></div><div class="field"><label for="easeeSolarPct">Easee Solaranteil beim Laden (%)</label><input id="easeeSolarPct" type="number" min="0" max="100" step="0.01" placeholder="37.72 (vereinbart: 15.77 von 41.80 kWh)"></div></div>
 <div class="sec-title">Rechnungssteller &amp; Zahlung</div><p class="muted small">Diese Angaben erscheinen auf der Rechnung und im Schweizer QR-Zahlteil.</p>
 <div class="grid two"><div class="field"><label for="crName">Name / Firma</label><input id="crName" placeholder="Max Muster"></div><div class="field"><label for="crIban">IBAN (CH/LI)</label><input id="crIban" placeholder="CH00 0000 0000 0000 0000 0"></div><div class="field"><label for="crStreet">Strasse</label><input id="crStreet"></div><div class="field"><label for="crHouse">Hausnummer</label><input id="crHouse"></div><div class="field"><label for="crPostal">PLZ</label><input id="crPostal"></div><div class="field"><label for="crCity">Ort</label><input id="crCity"></div><div class="field"><label for="crEmail">E-Mail (auf Rechnung)</label><input id="crEmail" type="email"></div><div class="field"><label for="crPhone">Telefon (auf Rechnung)</label><input id="crPhone"></div></div>
 <button class="btn" id="saveTariffBtn">Tarife speichern</button><span id="tariffMessage" class="small muted" style="margin-left:10px"></span></div></section>
@@ -1093,6 +1095,7 @@ async function loadTariff(propertyId) {
   $("gridRp").value=t.gridRp??0; $("solarRp").value=t.solarRp??0;
   $("reductionMode").value=t.reductionMode??"percent"; $("reductionValue").value=t.reductionValue??0;
   $("meterRent").value=t.meterRent??0; $("payDays").value=t.payDays??30;
+  $("easeeSolarRp").value=t.easeeSolarRp??""; $("easeeGridRp").value=t.easeeGridRp??""; $("easeeSolarPct").value=t.easeeSolarPct??"";
   for(const [id,key] of Object.entries(TARIFF_TEXT_FIELDS)) $(id).value=t[key]??"";
 }
 $("tariffProperty").onchange=async()=>{try{await loadTariff($("tariffProperty").value);}catch(e){say("tariffMessage",e.message,"error");}};
@@ -1101,6 +1104,9 @@ $("saveTariffBtn").onclick=async()=>{
     const propertyId=$("tariffProperty").value;
     if(!propertyId) throw new Error("Bitte zuerst eine Liegenschaft auswählen.");
     const data={ownerUid:currentUser.uid,propertyId,gridRp:Number($("gridRp").value),solarRp:Number($("solarRp").value),reductionMode:$("reductionMode").value,reductionValue:Number($("reductionValue").value),meterRent:Number($("meterRent").value||0),payDays:Math.round(Number($("payDays").value||30)),updatedAt:serverTimestamp()};
+    const optNum=id=>{const v=String($(id).value).trim();return v===""?null:Number(v);};
+    data.easeeSolarRp=optNum("easeeSolarRp"); data.easeeGridRp=optNum("easeeGridRp"); data.easeeSolarPct=optNum("easeeSolarPct");
+    if([data.easeeSolarRp,data.easeeGridRp,data.easeeSolarPct].some(n=>n!==null&&(!Number.isFinite(n)||n<0))||(data.easeeSolarPct!==null&&data.easeeSolarPct>100)) throw new Error("Bitte gültige Easee-Werte eingeben (Anteil 0–100 %).");
     for(const [id,key] of Object.entries(TARIFF_TEXT_FIELDS)) data[key]=$(id).value.trim();
     if([data.gridRp,data.solarRp,data.reductionValue,data.meterRent,data.payDays].some(n=>!Number.isFinite(n)||n<0)) throw new Error("Bitte gültige, nicht negative Werte eingeben.");
     if(data.iban&&!validIban(data.iban)) throw new Error("Die IBAN ist ungültig (Schweizer/Liechtensteiner IBAN erwartet).");
@@ -1240,10 +1246,12 @@ function buildInvoices(propertyId,period,rows,tariff,fig){
     const solarKwh=r2(smartmeKwh*rate), gridKwh=r2(smartmeKwh-solarKwh);
     // Vereinbarte Aufteilung des Autoverbrauchs: 15.77 von 41.80 kWh Solarstrom.
     // Auf weitere Easee-Verbrauchsmengen wird derselbe Anteil proportional angewendet.
-    const easeeSolarRate=15.77/41.80;
+    const easeeSolarRate=(tariff.easeeSolarPct!=null&&Number.isFinite(Number(tariff.easeeSolarPct)))?Number(tariff.easeeSolarPct)/100:15.77/41.80;
+    const easeeSolarRp=(tariff.easeeSolarRp!=null&&Number.isFinite(Number(tariff.easeeSolarRp)))?Number(tariff.easeeSolarRp):solarRp;
+    const easeeGridRp=(tariff.easeeGridRp!=null&&Number.isFinite(Number(tariff.easeeGridRp)))?Number(tariff.easeeGridRp):gridRp;
     const easeeSolarKwh=r2(easeeKwh*easeeSolarRate), easeeGridKwh=r2(easeeKwh-easeeSolarKwh);
     const easeeSolarPct=easeeKwh>0?easeeSolarKwh/easeeKwh*100:0;
-    const easeeSolarAmt=r2(easeeSolarKwh*solarRp/100), easeeGridAmt=r2(easeeGridKwh*gridRp/100);
+    const easeeSolarAmt=r2(easeeSolarKwh*easeeSolarRp/100), easeeGridAmt=r2(easeeGridKwh*easeeGridRp/100);
     const easeeAmt=r2(easeeSolarAmt+easeeGridAmt);
     const gridAmt=r2(gridKwh*gridRp/100), solarAmt=r2(solarKwh*solarRp/100), energy=r2(gridAmt+solarAmt+easeeAmt);
     const rv=Number(tariff.reductionValue||0);
@@ -1258,7 +1266,7 @@ function buildInvoices(propertyId,period,rows,tariff,fig){
       customer:{name:c.name||r.customerName||"",street:c.street||"",house:c.house||"",postal:c.postal||"",city:c.city||"",meterId:String(r.meterId||""),email:c.email||""},
       creditor:{name:tariff.creditorName||"",street:tariff.creditorStreet||"",house:tariff.creditorHouse||"",postal:tariff.creditorPostal||"",city:tariff.creditorCity||"",email:tariff.creditorEmail||"",phone:tariff.creditorPhone||""},
       iban:String(tariff.iban||"").replace(/\s/g,"").toUpperCase(),refType:refInfo.type,reference:refInfo.ref,referenceDisplay:refInfo.display,
-      kwh,smartmeKwh,easeeKwh,easeeSolarKwh,easeeGridKwh,easeeSolarPct,easeeSolarAmt,easeeGridAmt,easeeAmt,solarKwh,gridKwh,gridRp,solarRp,gridAmt,solarAmt,reductionMode:tariff.reductionMode||"percent",reductionValue:rv,reduction,rent,total,
+      kwh,smartmeKwh,easeeKwh,easeeSolarKwh,easeeGridKwh,easeeSolarPct,easeeSolarRp,easeeGridRp,easeeSolarAmt,easeeGridAmt,easeeAmt,solarKwh,gridKwh,gridRp,solarRp,gridAmt,solarAmt,reductionMode:tariff.reductionMode||"percent",reductionValue:rv,reduction,rent,total,
       benefit:r2(solarKwh*Math.max(0,gridRp-solarRp)/100),solarSharePct:smartmeKwh>0?solarKwh/smartmeKwh*100:0,cheaperPct:gridRp>0?Math.max(0,(gridRp-solarRp)/gridRp*100):0,
       plant:{production:r2(fig.production),consumption:r2(fig.consumption),selfUse:r2(fig.selfUse),autarky:fig.autarky,selfRate:fig.selfRate,months:fig.months}
     };
@@ -1388,7 +1396,7 @@ function invoicePage(inv){
   <table class="e"><thead><tr><th>Leistung</th><th>Menge</th><th>Preis je kWh</th><th>Betrag</th></tr></thead><tbody>
    <tr><td><b>Netzstrom</b><small>Smart-me-Bezug abzüglich Solarstromanteil</small></td><td>${num2(inv.gridKwh)} kWh</td><td>CHF ${(inv.gridRp/100).toFixed(4)}</td><td>${chf(inv.gridAmt)}</td></tr>
    <tr><td><b>Solarstrom</b><small>Geschätzter Anteil am Smart-me-Verbrauch</small></td><td>${num2(inv.solarKwh)} kWh</td><td>CHF ${(inv.solarRp/100).toFixed(4)}</td><td>${chf(inv.solarAmt)}</td></tr>
-   ${inv.easeeKwh>0?`<tr><td><b>Easee · Solarstrom</b><small>Solaranteil beim Laden</small></td><td>${num2(inv.easeeSolarKwh)} kWh</td><td>CHF ${(inv.solarRp/100).toFixed(4)}</td><td>${chf(inv.easeeSolarAmt)}</td></tr><tr><td><b>Easee · Netzstrom</b><small>Netzanteil beim Laden</small></td><td>${num2(inv.easeeGridKwh)} kWh</td><td>CHF ${(inv.gridRp/100).toFixed(4)}</td><td>${chf(inv.easeeGridAmt)}</td></tr>`:""}
+   ${inv.easeeKwh>0?`<tr><td><b>Easee · Solarstrom</b><small>Solaranteil beim Laden</small></td><td>${num2(inv.easeeSolarKwh)} kWh</td><td>CHF ${((inv.easeeSolarRp??inv.solarRp)/100).toFixed(4)}</td><td>${chf(inv.easeeSolarAmt)}</td></tr><tr><td><b>Easee · Netzstrom</b><small>Netzanteil beim Laden</small></td><td>${num2(inv.easeeGridKwh)} kWh</td><td>CHF ${((inv.easeeGridRp??inv.gridRp)/100).toFixed(4)}</td><td>${chf(inv.easeeGridAmt)}</td></tr>`:""}
    ${inv.reduction>0?`<tr><td>Reduktion${inv.reductionMode==="percent"?` (${num2(inv.reductionValue)} %)`:" (Pauschalabzug)"}</td><td></td><td></td><td>− ${chf(inv.reduction)}</td></tr>`:""}
    ${inv.rent>0?`<tr><td>Zählermiete</td><td></td><td></td><td>${chf(inv.rent)}</td></tr>`:""}
    <tr class="total"><td colspan="3">Zu bezahlen${inv.benefit>0?`<div class="good" style="font-weight:400;margin-top:.5mm">Vorteil durch Solarstrom: ${chf(inv.benefit)}</div>`:""}</td><td>${chf(inv.total)}</td></tr></tbody></table>
