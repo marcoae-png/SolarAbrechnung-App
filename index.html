@@ -425,47 +425,47 @@ async function refreshEaseeToday(chargers) {
   const info=$("easeeTodayMessage");
   try {
     const range=localDayRange();
-    const daily=await easeeApiRequest("/api/easee-daily?"+new URLSearchParams({siteId:easeeLiveSiteId,date:range.date}));
-    if(!daily.fileBase64) throw new Error("Easee-Tagesbericht enthält keine Datei.");
+    // Den bereits im funktionierenden Worker vorhandenen Export-Endpunkt verwenden.
+    const daily=await easeeApiRequest("/api/easee-export?"+new URLSearchParams({siteId:easeeLiveSiteId,from:range.date,to:range.date}));
+    if(!daily.fileBase64) throw new Error("Easee hat für heute keine Excel-Datei zurückgegeben.");
     if(!window.XLSX) throw new Error("Excel-Bibliothek konnte nicht geladen werden.");
     const dailyBytes=Uint8Array.from(atob(daily.fileBase64),c=>c.charCodeAt(0));
     const dailyWb=XLSX.read(dailyBytes,{type:"array",cellDates:false});
     const dailyWs=dailyWb.Sheets[dailyWb.SheetNames[0]];
-    const dailyRows=XLSX.utils.sheet_to_json(dailyWs,{header:1,raw:false,defval:""});
-    const dailyHeaderIndex=dailyRows.findIndex(r=>r.some(v=>String(v).trim().toLowerCase()==="energy (kwh)"));
-    if(dailyHeaderIndex<0) throw new Error("Spalte «Energy (kWh)» fehlt im Easee-Tagesbericht.");
-    const dailyHeaders=dailyRows[dailyHeaderIndex].map(v=>String(v).trim().toLowerCase());
-    const dailyEnergyCol=dailyHeaders.indexOf("energy (kwh)");
-    // Easee-Berichte haben je nach Exportformat die Gesamtsumme in der
-    // Spalte «Energy (kWh)» – nicht zwingend in Spalte B.
-    const parseEaseeNumber=value=>{
-      let raw=String(value??"").replace(/[\s\u00a0']/g,"").trim();
-      if(!raw) return NaN;
-      if(raw.includes(",")) raw=raw.replace(/\./g,"").replace(",",".");
-      return Number(raw);
+    const rows=XLSX.utils.sheet_to_json(dailyWs,{header:1,raw:false,defval:""});
+    const headerIndex=rows.findIndex(r=>r.some(v=>String(v).trim()==="User")&&r.some(v=>String(v).trim()==="Easee Key"));
+    if(headerIndex<0) throw new Error("Der Easee-Bericht enthält keine erwarteten Spalten User und Easee Key.");
+    const headers=rows[headerIndex].map(v=>String(v).trim());
+    const energyCol=headers.indexOf("Energy (kWh)");
+    if(energyCol<0) throw new Error("Spalte Energy (kWh) fehlt im Easee-Bericht.");
+    const parseNumber=value=>{
+      let v=String(value??"").trim().replace(/[\s\u00a0']/g,"");
+      if(!v) return NaN;
+      if(v.includes(",")) v=v.replace(/\./g,"").replace(",",".");
+      return Number(v);
     };
-    const totalRow=dailyRows.find(r=>String(r[0]??"").trim().toLowerCase().startsWith("total energy"));
-    let total=totalRow ? parseEaseeNumber(totalRow[dailyEnergyCol]) : NaN;
-    // Falls die Total-Zeile keine Zahl enthält, die einzelnen Sitzungen addieren.
-    if(!Number.isFinite(total) || total<=0){
-      total=dailyRows.slice(dailyHeaderIndex+1).reduce((sum,row)=>{
-        const label=String(row[0]??"").trim().toLowerCase();
-        if(label.startsWith("total")) return sum;
-        const value=parseEaseeNumber(row[dailyEnergyCol]);
-        return sum+(Number.isFinite(value)&&value>0?value:0);
+    // Dieselbe Kontrollsumme und Spaltenlogik verwenden wie beim bestehenden Easee-Import.
+    const totalRow=rows.find(r=>String(r[0]??"").trim()==="Total Energy (kWh):");
+    let total=totalRow?parseNumber(totalRow[1]):NaN;
+    if(!Number.isFinite(total)) {
+      total=rows.slice(headerIndex+1).reduce((sum,row)=>{
+        const key=String(row[headers.indexOf("Easee Key")]??"").trim();
+        const kwh=parseNumber(row[energyCol]);
+        return sum+(key&&Number.isFinite(kwh)&&kwh>0?kwh:0);
       },0);
     }
-    if(!Number.isFinite(total)||total<0) throw new Error("Easee-Gesamtsumme im Tagesbericht ist ungültig.");
+    if(!Number.isFinite(total)||total<=0) throw new Error("Easee meldet für heute keinen auswertbaren Energieverbrauch. Bitte prüfen, ob der Tagesbericht bereits Ladevorgänge enthält.");
+
     let solarSnapshot=easeeTodaySolarCache;
-    if(!solarSnapshot || solarSnapshot.date!==range.date || Date.now()-solarSnapshot.savedAt>5*60*1000) {
+    if(!solarSnapshot||solarSnapshot.date!==range.date||Date.now()-solarSnapshot.savedAt>5*60*1000) {
       const solarResult=await solarDataRequest("/api/solar-statistics?"+new URLSearchParams({from:range.from,to:range.to,accuracy:"low"}).toString());
       const d=solarResult.data||{};
-      solarSnapshot={date:range.date,consumption:Number(d.consumption)/1000,selfUse:Number(d.selfConsumption)/1000,savedAt:Date.now()};
+      const consumption=Number(d.consumption), selfUse=Number(d.selfConsumption);
+      if(!Number.isFinite(consumption)||!Number.isFinite(selfUse)||consumption<=0) throw new Error("Solar-Manager liefert für heute noch keine gültigen Verbrauchs- und Eigenverbrauchswerte.");
+      solarSnapshot={date:range.date,consumption:consumption/1000,selfUse:selfUse/1000,savedAt:Date.now()};
       easeeTodaySolarCache=solarSnapshot;
     }
-    const consumption=solarSnapshot.consumption, selfUse=solarSnapshot.selfUse;
-    if(!Number.isFinite(consumption)||!Number.isFinite(selfUse)||consumption<=0) throw new Error("Solar-Manager liefert für heute noch keine vollständigen Verbrauchswerte.");
-    const solarRate=Math.max(0,Math.min(1,selfUse/consumption));
+    const solarRate=Math.max(0,Math.min(1,solarSnapshot.selfUse/solarSnapshot.consumption));
     const solar=total*solarRate, grid=total-solar;
     $("easeeTodayTotal").textContent=fmtKwh(total);
     $("easeeTodaySolar").textContent=fmtKwh(solar);
@@ -475,7 +475,7 @@ async function refreshEaseeToday(chargers) {
     info.textContent=`Stand ${new Date().toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"})}. Solar-/Netzanteil wird anhand des heutigen Eigenverbrauchsanteils der Gesamtanlage näherungsweise auf den Easee-Ladeverbrauch verteilt.`;
   } catch(e) {
     ["easeeTodayTotal","easeeTodaySolar","easeeTodayGrid"].forEach(id=>$(id).textContent="–");
-    info.textContent="Tagesaufteilung nicht verfügbar: "+e.message;
+    info.textContent="Tageswerte nicht verfügbar: "+e.message;
   }
 }
 
