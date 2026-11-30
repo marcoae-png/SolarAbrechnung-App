@@ -286,6 +286,12 @@ tfoot th{color:#24715e}
       <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Elektroauto laden · Easee live</h3><span class="small muted" id="easeeLiveStamp"></span></div>
       <div id="easeeLiveBody" class="easee-live" style="margin-top:12px"></div><div id="easeeLiveHistory" style="margin-top:16px"></div>
     </div>
+    <div class="card" id="leafDashboard" style="margin-top:15px">
+      <h3>🚗 Nissan LEAF · Batterie & Ladeverlauf</h3><p class="muted small">Zwei Fahrzeuge (2020 und 2022). Aktuell können SoC-Messwerte manuell protokolliert werden; eine automatische NissanConnect-Anbindung wird separat benötigt und ist noch nicht verbunden.</p>
+      <div class="grid two"><div class="card"><h4>LEAF · 2020</h4><div class="grid two"><div class="field"><label>Batteriestand (%)</label><input id="leaf20soc" type="number" min="0" max="100" placeholder="SoC"></div><div class="field"><label>Reichweite (km)</label><input id="leaf20range" type="number" min="0" placeholder="km"></div></div><button class="btn" id="leaf20save">Messwert speichern</button><div id="leaf20history" class="small muted"></div></div>
+      <div class="card"><h4>LEAF · 2022</h4><div class="grid two"><div class="field"><label>Batteriestand (%)</label><input id="leaf22soc" type="number" min="0" max="100" placeholder="SoC"></div><div class="field"><label>Reichweite (km)</label><input id="leaf22range" type="number" min="0" placeholder="km"></div></div><button class="btn" id="leaf22save">Messwert speichern</button><div id="leaf22history" class="small muted"></div></div></div>
+      <div id="leafChart" style="margin-top:12px"></div><p class="small muted">Messwerte werden im eigenen Firebase-Dokument gespeichert. Ohne Nissan-Verbindung werden keine Fahrzeugdaten automatisch erfunden oder abgerufen.</p>
+    </div>
     <div class="card" style="margin-top:15px">
       <h3>Solar-Dashboard</h3><p class="muted small">Solarstromanteil, finanzielle Ersparnis und Kennzahlen der gesamten Anlage.</p>
       <div class="solar-toolbar">
@@ -833,7 +839,7 @@ onAuthStateChanged(auth,async user=>{
   $("appView").classList.toggle("hidden",!user);
   if(!user) return;
   $("userEmail").textContent=(user.email||user.uid)+(user._trialLeft!=null?` · Testphase: noch ${user._trialLeft} Tage`:"");
-  try { await loadAll(); } catch(e) { alert("Firebase-Daten konnten nicht geladen werden: "+e.message); }
+  try { await loadAll(); await leafLoad(); } catch(e) { alert("Firebase-Daten konnten nicht geladen werden: "+e.message); }
   try { await loadSolarConnection(); } catch(e) { $("solarConnectionMessage").textContent="Solar-Manager: "+e.message; }
 });
 
@@ -1037,7 +1043,7 @@ async function renderEaseeLiveHistory(siteId){
     const pts=rows.map(r=>({x:pad+(Math.max(0,r.sampledAt-since)/xspan)*(W-2*pad),y:H-pad-(Math.max(0,Number(r.powerKw||0))/max)*(H-2*pad),r}));
     const path=pts.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
     const dots=pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="3" fill="${p.r.charging?'#24715e':'#9aa8a1'}"><title>${new Date(p.r.sampledAt).toLocaleTimeString('de-CH')} · ${Number(p.r.powerKw||0).toFixed(2)} kW</title></circle>`).join('');
-    host.innerHTML=`<h4 style="margin:8px 0">Ladeverlauf · letzte 24 Stunden</h4><div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:850px;display:block" role="img" aria-label="Ladeleistung im Verlauf"><line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="currentColor" opacity=".25"/><line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H-pad}" stroke="currentColor" opacity=".25"/><path d="${path}" fill="none" stroke="#24715e" stroke-width="3" stroke-linejoin="round"/>${dots}<text x="${pad}" y="${H-8}" font-size="12" fill="currentColor">vor 24 h</text><text x="${W-pad}" y="${H-8}" font-size="12" text-anchor="end" fill="currentColor">jetzt</text><text x="8" y="${pad}" font-size="12" fill="currentColor">${max.toFixed(1)} kW</text></svg></div>${rows.length<2?'<p class="muted small">Bisher nur ein Messpunkt. Weitere Punkte werden bei geöffnetem Dashboard etwa alle 5 Minuten ergänzt.</p>':''}<p class="muted small">Grün = Ladeleistung. Graue Punkte = nicht geladen. Messung alle ca. 5 Minuten, wenn das Dashboard geöffnet ist.</p>`;
+    host.innerHTML=`<h4 style="margin:8px 0">Ladeverlauf · letzte 24 Stunden</h4><div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:850px;display:block" role="img" aria-label="Ladeleistung im Verlauf"><line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="currentColor" opacity=".25"/><line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H-pad}" stroke="currentColor" opacity=".25"/><path d="${path}" fill="none" stroke="#24715e" stroke-width="3" stroke-linejoin="round"/>${dots}<text x="${pad}" y="${H-8}" font-size="12" fill="currentColor">vor 24 h</text><text x="${W-pad}" y="${H-8}" font-size="12" text-anchor="end" fill="currentColor">jetzt</text><text x="8" y="${pad}" font-size="12" fill="currentColor">${max.toFixed(1)} kW</text></svg></div><p class="muted small">Grün = Ladeleistung. Graue Punkte = nicht geladen. Messung alle ca. 5 Minuten, wenn das Dashboard geöffnet ist.</p>`;
   }catch(e){host.innerHTML=`<p class="muted small">Ladeverlauf konnte nicht geladen werden: ${esc(e.message||String(e))}</p>`;console.warn("Easee-Ladeverlauf Fehler",e);}
 }
 const EASEE_MODES={1:"Kein Auto angeschlossen",2:"Auto angeschlossen · wartet auf Start",3:"Lädt",4:"Laden beendet",5:"Fehler",6:"Bereit zum Laden"};
@@ -1053,19 +1059,18 @@ async function refreshEaseeLive(){
     await saveEaseeLiveSample(siteId,list);
     if(!list.length){body.innerHTML='<div class="empty" style="flex:1">Keine Ladestation gefunden.</div>';}
     else body.innerHTML=list.map(c=>{
-      const rawMode=c.chargerOpMode??c.opMode??c.mode??c.status??c.state??c.chargerStatus;
+      const rawMode=c.chargerOpMode??c.opMode??c.mode??c.status;
       const mode=rawMode===null||rawMode===undefined||rawMode===""?NaN:Number(rawMode);
       const online=c.isOnline!==false;
-      const charging=online&&(mode===3||Number(c.totalPower??c.power??0)>0.05);
+      const charging=online&&mode===3;
       const kw=Number(c.totalPower??c.power??0), kwh=Number(c.sessionEnergy??0);
-      const label=!online?"Offline":(Number.isFinite(mode)?(EASEE_MODES[mode]||`Status ${mode}`):(charging?"Lädt (Leistung erkannt)":"Status nicht geliefert"));
+      const label=!online?"Offline":(Number.isFinite(mode)?(EASEE_MODES[mode]||`Status ${mode}`):"Status nicht geliefert");
       const detail=charging?`${kw.toLocaleString("de-CH",{maximumFractionDigits:1})} kW · ${kwh.toLocaleString("de-CH",{maximumFractionDigits:2})} kWh in dieser Ladung`:(mode===4&&kwh>0?`${kwh.toLocaleString("de-CH",{maximumFractionDigits:2})} kWh geladen`:"");
-      const diagnostic=!Number.isFinite(mode)&&!charging?`<small class="muted">API-Felder: ${esc(Object.keys(c||{}).join(", ")||"keine Felder")}</small>`:"";
       const chargerName=String(c.name||c.id||"Ladestation").trim();
       const matchedKey=Object.keys(easeeMappings||{}).find(k=>String(k).trim().toLocaleLowerCase("de")===chargerName.toLocaleLowerCase("de")||String(k).trim().toLocaleLowerCase("de")===String(c.id||"").trim().toLocaleLowerCase("de"));
       const mappedCustomer=matchedKey?customers.find(x=>x.id===easeeMappings[matchedKey]):null;
       const displayName=mappedCustomer?`${mappedCustomer.name} · ${chargerName}`:chargerName;
-      return `<div class="el-item ${charging?"charging":(mode===5?"error":"")}><span class="el-dot"></span><div><b>${esc(displayName)} · ${esc(label)}</b>${detail?`<small>${esc(detail)}</small>`:""}${diagnostic}</div></div>`;
+      return `<div class="el-item ${charging?"charging":(mode===5?"error":"")}><span class="el-dot"></span><div><b>${esc(displayName)} · ${esc(label)}</b>${detail?`<small>${esc(detail)}</small>`:""}</div></div>`;
     }).join("");
     $("easeeLiveStamp").textContent="Stand "+new Date().toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
     await renderEaseeLiveHistory(siteId);
@@ -1076,6 +1081,7 @@ async function refreshEaseeLive(){
   }
 }
 setTimeout(refreshEaseeLive,2500);
+
 setInterval(()=>{if(!document.hidden&&$("panel-dashboard").classList.contains("active"))refreshEaseeLive();},30000);
 document.addEventListener("click",e=>{if(e.target.closest('.tab[data-tab="dashboard"]'))refreshEaseeLive();});
 setEaseeQuarterDefaults();
@@ -1929,6 +1935,13 @@ $("createInvoiceBtn").onclick=async()=>{
     };
   } catch(e) { msg(e.message,"error"); }
 };
+
+// Nissan LEAF SoC log (manual snapshots until Nissan data connection is configured)
+async function leafLoad(){if(!currentUser)return;try{const snap=await getDoc(doc(db,"leafBatteryHistory",currentUser.uid));const data=snap.exists()?snap.data():{};window.leafHistory=data.entries||[];leafRender();}catch(e){console.warn("LEAF history",e);}}
+function leafRender(){const entries=window.leafHistory||[];[20,22].forEach(y=>{const rows=entries.filter(x=>x.car===String(y)).sort((a,b)=>a.at-b.at);const host=$("leaf"+y+"history");if(host)host.textContent=rows.length?"Letzter Messwert: "+rows.at(-1).soc+"% · "+(rows.at(-1).range??"–")+" km · "+new Date(rows.at(-1).at).toLocaleString("de-CH"):("Noch keine Messwerte"));});const rows=entries.slice().sort((a,b)=>a.at-b.at).slice(-50);const host=$("leafChart");if(!host)return;if(!rows.length){host.innerHTML="<p class=muted>Das Diagramm erscheint nach den ersten gespeicherten Messungen.</p>";return;}const W=720,H=220,p=36,step=(W-2*p)/Math.max(1,rows.length-1);const pts=rows.map((r,i)=>`${p+i*step},${H-p-(r.soc/100)*(H-2*p)}`);host.innerHTML=`<h4>SoC-Verlauf</h4><svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:850px"><line x1="${p}" y1="${H-p}" x2="${W-p}" y2="${H-p}" stroke="currentColor" opacity=".3"/><line x1="${p}" y1="${p}" x2="${p}" y2="${H-p}" stroke="currentColor" opacity=".3"/><polyline points="${pts.join(" ")}" fill="none" stroke="#24715e" stroke-width="3"/>${rows.map((r,i)=>`<circle cx="${p+i*step}" cy="${H-p-(r.soc/100)*(H-2*p)}" r="4" fill="#24715e"><title>LEAF ${r.car} · ${r.soc}% · ${new Date(r.at).toLocaleString("de-CH")}</title></circle>`).join("")}<text x="8" y="${p}" fill="currentColor">100%</text><text x="8" y="${H-p}" fill="currentColor">0%</text></svg>`;}
+async function leafSave(car){if(!currentUser){alert("Bitte anmelden.");return;}const soc=Number($("leaf"+car+"soc").value),range=$("leaf"+car+"range").value; if(!Number.isFinite(soc)||soc<0||soc>100){alert("Bitte SoC zwischen 0 und 100 eingeben.");return;}const entries=window.leafHistory||[];entries.push({car:String(car),soc,range:range===""?null:Number(range),at:Date.now()});try{await setDoc(doc(db,"leafBatteryHistory",currentUser.uid),{ownerUid:currentUser.uid,entries,updatedAt:serverTimestamp()});window.leafHistory=entries;leafRender();$("leaf"+car+"soc").value="";$("leaf"+car+"range").value="";}catch(e){alert("Speichern fehlgeschlagen: "+e.message);}}
+$("leaf20save")?.addEventListener("click",()=>leafSave(20));$("leaf22save")?.addEventListener("click",()=>leafSave(22));
+
 </script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
