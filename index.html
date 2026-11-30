@@ -219,11 +219,19 @@ tfoot th{color:#24715e}
     </div>
     <div class="card" id="easeeLiveCard" style="margin-top:15px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-        <div><h3>Easee · Aktuelle Ladevorgänge</h3><p class="muted small">Live-Status deiner verbundenen Ladestationen.</p></div>
-        <button class="btn alt" id="refreshEaseeLiveBtn" type="button">Jetzt aktualisieren</button>
+        <div><h3>Easee · Aktuelle Ladevorgänge</h3><p class="muted small">Live-Status deiner verbundenen Ladestationen.</p></div><button class="btn alt" id="refreshEaseeLiveBtn" type="button">Jetzt aktualisieren</button>
       </div>
       <div id="easeeLiveMessage" class="alert">Easee-Livedaten werden geladen …</div>
       <div id="easeeLiveList" class="grid"></div>
+      <div class="card" style="margin-top:14px;box-shadow:none">
+        <h3>Heute geladen · Elektroauto</h3>
+        <div class="solar-metrics">
+          <div class="solar-metric"><span>Gesamt geladen</span><b id="easeeTodayTotal">–</b><small>kWh heute</small></div>
+          <div class="solar-metric"><span>Davon Solarstrom</span><b id="easeeTodaySolar">–</b><small id="easeeTodaySolarPct">geschätzt</small></div>
+          <div class="solar-metric"><span>Davon Netzstrom</span><b id="easeeTodayGrid">–</b><small id="easeeTodayGridPct">geschätzt</small></div>
+        </div>
+        <div id="easeeTodayMessage" class="small muted" style="margin-top:9px">Tageswerte werden geladen …</div>
+      </div>
       <div id="easeeLiveUpdated" class="small muted" style="margin-top:9px"></div>
     </div>
     <div class="card" id="welcomeCard" style="margin-top:15px"><h3>Willkommen bei SolarAbrechnung</h3><p class="muted small">Lege zuerst eine Liegenschaft und danach die zugehörigen Bezüger mit ihren Smart-me-Zählernummern an. Anschliessend kannst du die Excel-Exporte importieren.</p><div id="setupHint" class="alert">Noch keine Liegenschaft vorhanden. Beginne mit «Liegenschaft hinzufügen».</div></div>
@@ -316,7 +324,7 @@ const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 let currentUser = null, properties = [], customers = [], imports = [], pendingImport = null;
 let easeeImports = [], easeeMappings = {};
-let easeeLiveTimer = null, easeeLiveSiteId = "";
+let easeeLiveTimer = null, easeeLiveSiteId = "", easeeTodaySolarCache = null;
 let invoices = [], invoicesError = "", draftInvoices = [], draftMeta = null;
 let parsedFiles = [];
 
@@ -358,6 +366,16 @@ async function easeeApiRequest(path, method="GET", body=null) {
   if(!response.ok) throw new Error(data.error||"Easee-Anfrage fehlgeschlagen.");
   return data;
 }
+function localIsoWithOffset(date) {
+  const pad=n=>String(n).padStart(2,"0");
+  const offset=-date.getTimezoneOffset();
+  const sign=offset>=0?"+":"-";
+  return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}${sign}${pad(Math.floor(Math.abs(offset)/60))}:${pad(Math.abs(offset)%60)}`;
+}
+function localDayRange() {
+  const now=new Date(), from=new Date(now.getFullYear(),now.getMonth(),now.getDate(),0,0,0), to=now;
+  return {from:localIsoWithOffset(from),to:localIsoWithOffset(to),date:`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`};
+}
 async function refreshEaseeLiveDashboard() {
   const message = $("easeeLiveMessage"), list = $("easeeLiveList"), updated = $("easeeLiveUpdated");
   if (!currentUser) return;
@@ -388,18 +406,47 @@ async function refreshEaseeLiveDashboard() {
         const power = Number(ch.totalPower || 0), energy = Number(ch.sessionEnergy || 0);
         const charging = power > 0.05;
         const status = charging ? "Lädt gerade" : (ch.isOnline ? "Online · keine Ladung" : "Nicht verbunden");
-        const statusClass = charging ? "ok" : (ch.isOnline ? "" : "error");
         return `<div class="metric"><span>${esc(ch.name || "Easee-Ladestation")}</span><b style="font-size:18px">${status}</b><div style="display:flex;justify-content:space-between;gap:10px;margin-top:12px"><div><small class="muted">Aktuelle Leistung</small><div><b>${power.toLocaleString("de-CH",{minimumFractionDigits:1,maximumFractionDigits:2})} kW</b></div></div><div><small class="muted">Energie aktuelle Ladung</small><div><b>${energy.toLocaleString("de-CH",{minimumFractionDigits:2,maximumFractionDigits:2})} kWh</b></div></div></div>${ch.observationError?`<small class="muted">${esc(ch.observationError)}</small>`:""}</div>`;
       }).join("");
       const active = chargers.filter(ch => Number(ch.totalPower || 0) > 0.05).length;
       message.className = "alert ok";
       message.textContent = active ? `${active} Ladestation(en) laden aktuell.` : "Aktuell wird an keiner Easee-Ladestation geladen.";
     }
-    updated.textContent = "Zuletzt aktualisiert: " + new Date().toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+    await refreshEaseeToday(chargers);
+    updated.textContent = "Automatisch aktualisiert: " + new Date().toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
   } catch (e) {
     message.className = "alert error";
     message.textContent = "Easee-Livedaten konnten nicht geladen werden: " + e.message;
     list.innerHTML = "";
+    $("easeeTodayMessage").textContent = "Tageswerte derzeit nicht verfügbar.";
+  }
+}
+async function refreshEaseeToday(chargers) {
+  const info=$("easeeTodayMessage");
+  try {
+    const range=localDayRange();
+    const daily=await easeeApiRequest("/api/easee-daily?"+new URLSearchParams({siteId:easeeLiveSiteId,from:range.from,to:range.to,date:range.date}));
+    const total=Math.max(0,Number(daily.totalKwh||0));
+    let solarSnapshot=easeeTodaySolarCache;
+    if(!solarSnapshot || solarSnapshot.date!==range.date || Date.now()-solarSnapshot.savedAt>5*60*1000) {
+      const solarResult=await solarDataRequest("/api/solar-statistics?"+new URLSearchParams({from:range.from,to:range.to,accuracy:"low"}).toString());
+      const d=solarResult.data||{};
+      solarSnapshot={date:range.date,consumption:Number(d.consumption)/1000,selfUse:Number(d.selfConsumption)/1000,savedAt:Date.now()};
+      easeeTodaySolarCache=solarSnapshot;
+    }
+    const consumption=solarSnapshot.consumption, selfUse=solarSnapshot.selfUse;
+    if(!Number.isFinite(consumption)||!Number.isFinite(selfUse)||consumption<=0) throw new Error("Solar-Manager liefert für heute noch keine vollständigen Verbrauchswerte.");
+    const solarRate=Math.max(0,Math.min(1,selfUse/consumption));
+    const solar=total*solarRate, grid=total-solar;
+    $("easeeTodayTotal").textContent=fmtKwh(total);
+    $("easeeTodaySolar").textContent=fmtKwh(solar);
+    $("easeeTodayGrid").textContent=fmtKwh(grid);
+    $("easeeTodaySolarPct").textContent=`${fmtPct(solarRate*100)} · geschätzt`;
+    $("easeeTodayGridPct").textContent=`${fmtPct((1-solarRate)*100)} · geschätzt`;
+    info.textContent=`Stand ${new Date().toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"})}. Solar-/Netzanteil wird anhand des heutigen Eigenverbrauchsanteils der Gesamtanlage näherungsweise auf den Easee-Ladeverbrauch verteilt.`;
+  } catch(e) {
+    ["easeeTodayTotal","easeeTodaySolar","easeeTodayGrid"].forEach(id=>$(id).textContent="–");
+    info.textContent="Tagesaufteilung nicht verfügbar: "+e.message;
   }
 }
 
