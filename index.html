@@ -5,10 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SolarAbrechnung.ch · Kundenportal</title>
 <meta name="theme-color" content="#123d35">
-<!-- Favicons & App-Icons (absolute URL, da das Portal nicht im selben Ordner wie favicon.png liegen muss) -->
-<link rel="icon" type="image/png" sizes="48x48" href="https://marcoae-png.github.io/Solarabrechnung/favicon.png">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23123d35'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23f0c869'/%3E%3Cg stroke='%23ead9b5' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M32 8v6M32 50v6M8 32h6M50 32h6M15 15l4 4M45 45l4 4M49 15l-4 4M19 45l-4 4'/%3E%3C/g%3E%3C/svg%3E">
-<link rel="apple-touch-icon" href="https://marcoae-png.github.io/Solarabrechnung/favicon.png">
 <style>
 :root{--forest:#123d35;--forest2:#1b594b;--forest3:#0d302a;--green:#24715e;--gold:#c9a765;--gold-light:#ead9b5;--ink:#18342e;--muted:#64766f;--line:#dce6df;--cream:#f7f5ee;--mint:#eaf2ed;--bg:#f4f7f3;--red:#a33c2c;--shadow:0 22px 60px rgba(18,61,53,.12);--serif:Georgia,serif;--max:1160px}
 *{box-sizing:border-box}
@@ -85,14 +81,6 @@ header.site{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.94);ba
 .alert{padding:11px 14px;border-radius:11px;background:#fff6e8;color:#79521d;font-size:12px;margin:12px 0}
 .alert.error{background:#fff0ed;color:var(--red)}.alert.ok{background:#eaf5ef;color:var(--green)}
 
-.pwwrap{position:relative}
-.pwwrap input{padding-right:46px}
-.pwtoggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:var(--muted);display:grid;place-items:center;padding:0}
-.pwtoggle:hover{color:var(--green);background:var(--mint)}
-.pwtoggle svg{width:20px;height:20px}
-
-
-  
 /* App-Bereich */
 .app-hero{position:relative;overflow:hidden;background:linear-gradient(120deg,#103a32 0%,#174d41 62%,#1e6653 100%);color:#fff}
 .app-hero:before{content:"";position:absolute;width:420px;height:420px;right:-130px;top:-250px;border:1px solid #ffffff12;border-radius:50%}
@@ -160,25 +148,6 @@ footer.site a.fl:hover{color:#e8d6ad}
   .grid,.grid.two{grid-template-columns:1fr}
   .app-hero h2{font-size:27px}
 }
-/* Rechnungsregister farbig */
-.reg-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:12px 0}
-.reg-metrics .metric{border-top:4px solid var(--c);background:linear-gradient(180deg,var(--bgc),#fff 70%)}
-.reg-metrics .metric b{color:var(--cd)}
-.reg-metrics .metric small{color:var(--muted);font-size:11px}
-.reg-metrics .m1{--c:#3a5fb0;--bgc:#eaf0fb;--cd:#3a5fb0}
-.reg-metrics .m2{--c:#c9a765;--bgc:#fbf3e2;--cd:#a2792a}
-.reg-metrics .m3{--c:#24715e;--bgc:#eaf2ed;--cd:#24715e}
-.reg-metrics .m4{--c:#a33c2c;--bgc:#fdeeea;--cd:#a33c2c}
-.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:11px;font-weight:700;white-space:nowrap}
-.pill.paid{background:#eaf5ef;color:#24715e}.pill.open{background:#fbf3e2;color:#8a5a00}.pill.late{background:#fdeeea;color:#a33c2c}
-tr.late-row{background:#fff7f4}
-.regchart{margin:12px 0;border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fbfdfb}
-.regchart h4{margin:0 0 8px;font:normal 16px Georgia,serif;color:var(--forest)}
-.regrow{display:grid;grid-template-columns:70px 1fr 120px;gap:10px;align-items:center;margin:6px 0;font-size:12px}
-.regbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#edf1ed}.regbar i{display:block;height:100%}
-.regleg{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:8px}
-.regleg span:before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--c)}
-@media(max-width:850px){.reg-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.regrow{grid-template-columns:60px 1fr 100px}}
 /* Farbige Kennzahlen im Dashboard */
 .grid>.metric{border-top:4px solid var(--c);background:linear-gradient(180deg,var(--bgc),#fff 70%)}
 .grid>.metric:nth-child(1){--c:#24715e;--bgc:#eaf2ed}.grid>.metric:nth-child(2){--c:#3a5fb0;--bgc:#eaf0fb}.grid>.metric:nth-child(3){--c:#c9a765;--bgc:#fbf3e2}
@@ -192,44 +161,6 @@ tr.late-row{background:#fff7f4}
 .alert.ok{background:#eaf5ef;border-left:4px solid #24715e}
 .alert{border-left:4px solid #c9a765}.alert.error{border-left-color:#a33c2c}
 tfoot th{color:#24715e}
-
-/* Erweiterte Gestaltung und Bedienung des Rechnungsregisters */
-.reg-toolbar{display:grid;grid-template-columns:2fr repeat(5,minmax(130px,1fr));gap:10px;align-items:end;margin:12px 0 4px}
-.reg-toolbar .field{min-width:0;margin:0}
-.reg-toolbar .field input,.reg-toolbar .field select{min-width:0;width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 11px;background:#fff;min-height:43px;color:var(--ink)}
-.reg-search input{background:#f7faf8!important;border-color:#bfd3c7!important}
-.reg-actions{grid-column:1/-1;margin:0 0 8px}
-.reg-hint{font-size:11px;color:var(--muted);padding:8px 11px;background:#f1f6f2;border-radius:9px;margin:6px 0 12px}
-#invoiceList .reg-metrics{margin:14px 0 18px}
-#invoiceList .reg-metrics .metric{border-radius:14px;box-shadow:0 8px 22px #123d3510}
-#invoiceList .card:has(table){border-left:4px solid #dce8df;padding:17px 18px}
-#invoiceList .card:has(table) h3{display:flex;align-items:center;gap:9px}
-#invoiceList .card:has(table) h3:before{content:"";width:9px;height:9px;border-radius:50%;background:var(--gold)}
-#invoiceList table{min-width:780px}
-#invoiceList tbody tr{transition:background .15s}
-#invoiceList tbody tr:nth-child(even){background:#fbfcfa}
-#invoiceList tbody tr:hover{background:#edf5ef}
-#invoiceList tr.late-row{background:#fff1ed}
-#invoiceList tr.late-row:hover{background:#ffe7df}
-#invoiceList .pill{padding:5px 10px;letter-spacing:.01em}
-#invoiceList .pill.paid{background:#dff2e6;color:#176444}
-#invoiceList .pill.open{background:#fff0c9;color:#875b08}
-#invoiceList .pill.late{background:#ffe0d9;color:#a12f22}
-#invoiceList td .btn{padding:7px 10px;font-size:11px;border-radius:8px}
-#invoiceList td .btn.danger{background:#fff1ed}
-#invoiceList .sec-title{display:flex;align-items:center;gap:10px;margin:25px 0 8px;padding:9px 13px;border-radius:10px;background:linear-gradient(90deg,#eaf2ed,#f7f5ee);border-left:4px solid var(--gold);font-weight:700}
-#invoiceList .regchart{background:linear-gradient(135deg,#f8fbf8,#f2f6f2)}
-#invoiceList .regbar{width:100%!important}
-@media(max-width:1100px){.reg-toolbar{grid-template-columns:repeat(3,minmax(0,1fr))}.reg-search{grid-column:span 2}}
-@media(max-width:650px){.reg-toolbar{grid-template-columns:1fr 1fr}.reg-search{grid-column:1/-1}.reg-actions{grid-column:1/-1}.reg-actions .btn{flex:1}}
-\n.easee-live{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.easee-live .el-item{display:flex;align-items:center;gap:12px;flex:1;min-width:230px;border:1px solid var(--line);border-radius:13px;padding:13px 16px;background:#f9fbf9}
-.easee-live .el-dot{width:14px;height:14px;border-radius:50%;background:#b8c2bd;flex:none}
-.easee-live .el-item.charging{background:#eaf5ef;border-color:#cfe2d6}
-.easee-live .el-item.charging .el-dot{background:#24715e;animation:elpulse 1.4s infinite}
-.easee-live .el-item.error .el-dot{background:#b3392b}
-.easee-live .el-item b{display:block;font-size:14px}.easee-live .el-item small{color:var(--muted);font-size:11.5px}
-@keyframes elpulse{0%{box-shadow:0 0 0 0 #24715e66}70%{box-shadow:0 0 0 9px #24715e00}100%{box-shadow:0 0 0 0 #24715e00}}
 </style>
 </head>
 <body>
@@ -247,7 +178,7 @@ tfoot th{color:#24715e}
     <div><div class="login-card" id="anmelden">
       <h2>Willkommen zurück</h2><p class="muted small">Melde dich an, um deine Liegenschaften und Abrechnungen zu verwalten.</p><div class="alert ok" style="margin:12px 0 0"><b>Neu hier?</b> Gib E-Mail und Passwort ein und klicke auf «Konto erstellen». Du kannst SolarAbrechnung 30 Tage kostenlos testen.</div>
       <div class="field"><label for="email">E-Mail-Adresse</label><input id="email" type="email" autocomplete="username" placeholder="name@beispiel.ch"></div>
-      <div class="field"><label for="password">Passwort</label><div class="pwwrap"><input id="password" type="password" autocomplete="current-password" placeholder="Mindestens 6 Zeichen"><button type="button" class="pwtoggle" data-pw-toggle="password" aria-label="Passwort anzeigen" title="Passwort anzeigen"></button></div></div>
+      <div class="field"><label for="password">Passwort</label><input id="password" type="password" autocomplete="current-password" placeholder="Mindestens 6 Zeichen"></div>
       <div id="authMessage" class="small muted" aria-live="polite"></div>
       <div class="login-actions"><button class="btn" id="loginBtn">Anmelden</button><button class="btn alt" id="registerBtn">Konto erstellen</button><button class="btn alt" id="resetBtn">Passwort vergessen</button></div>
     </div><p class="login-note" style="color:#c4d8ce">Deine Daten werden getrennt und geschützt in Firebase gespeichert.</p></div>
@@ -266,26 +197,10 @@ tfoot th{color:#24715e}
   </div></div>
 <div class="wrap" style="padding-top:22px">
   <nav class="tabs">
-    <button class="tab active" data-tab="dashboard">Dashboard</button><button class="tab" data-tab="properties">Liegenschaften</button><button class="tab" data-tab="customers">Bezüger & Zähler</button><button class="tab" data-tab="import">Smart-me</button><button class="tab" data-tab="easee">Easee</button><button class="tab" data-tab="tariffs">Tarife</button><button class="tab" data-tab="invoices">Rechnungsregister</button><button class="tab" data-tab="solar">Solar-Manager</button>
+    <button class="tab active" data-tab="dashboard">Dashboard</button><button class="tab" data-tab="properties">Liegenschaften</button><button class="tab" data-tab="customers">Bezüger & Zähler</button><button class="tab" data-tab="import">Smart-me-Import</button><button class="tab" data-tab="easee">Easee-Import</button><button class="tab" data-tab="tariffs">Tarife</button><button class="tab" data-tab="invoices">Rechnungsregister</button><button class="tab" data-tab="solar">Solar-Manager</button>
   </nav>
   <section class="panel active" id="panel-dashboard">
-    <div class="dashboard-heading">
-      <div><h2>Übersicht</h2><p class="muted small">Die wichtigsten Kennzahlen deiner Solarabrechnung auf einen Blick.</p></div>
-      <span class="dashboard-live">Aktuelle Übersicht</span>
-    </div>
-    <div class="grid dashboard-kpis">
-      <div class="metric kpi-green"><span>Liegenschaften</span><b id="mProperties">0</b><small>Erfasste Objekte</small></div>
-      <div class="metric kpi-blue"><span>Bezüger / Zähler</span><b id="mCustomers">0</b><small>Aktive Zuordnungen</small></div>
-      <div class="metric kpi-gold"><span>Importierte Quartale</span><b id="mImports">0</b><small>Mit Energiedaten</small></div>
-      <div class="metric kpi-purple"><span>Rechnungen total</span><b id="mInvoiceCount">0</b><small>Erstellte Rechnungen</small></div>
-      <div class="metric kpi-orange"><span>Offene Beträge</span><b id="mOpenAmount">CHF 0.00</b><small id="mOpenCount">0 offene Rechnungen</small></div>
-      <div class="metric kpi-teal"><span>Bezahlt</span><b id="mPaidAmount">CHF 0.00</b><small id="mPaidCount">0 bezahlte Rechnungen</small></div>
-      <div class="metric kpi-red"><span>Überfällig</span><b id="mOverdueCount">0</b><small>Offene Rechnungen nach Fälligkeit</small></div>
-    </div>
-    <div class="card" id="easeeLiveCard" style="margin-top:15px" hidden>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Elektroauto laden · Easee live</h3><span class="small muted" id="easeeLiveStamp"></span></div>
-      <div id="easeeLiveBody" class="easee-live" style="margin-top:12px"></div>
-    </div>
+    <div class="grid"><div class="metric"><span>Liegenschaften</span><b id="mProperties">0</b></div><div class="metric"><span>Bezüger / Zähler</span><b id="mCustomers">0</b></div><div class="metric"><span>Importierte Quartale</span><b id="mImports">0</b></div></div>
     <div class="card" style="margin-top:15px">
       <h3>Solar-Dashboard</h3><p class="muted small">Solarstromanteil, finanzielle Ersparnis und Kennzahlen der gesamten Anlage.</p>
       <div class="solar-toolbar">
@@ -302,31 +217,24 @@ tfoot th{color:#24715e}
       </div>
       <div class="card" style="margin-top:14px;box-shadow:none"><h3>Solarstrom und Ersparnis pro Bezüger</h3><div id="solarCustomerEstimate" class="empty">Noch keine Solarwerte geladen.</div><div class="solar-note">Schätzung: Da die Smart-me-Zähler nur den Gesamtverbrauch messen, wird der Solarstrom proportional zum Verbrauch auf die Bezüger verteilt. Die individuelle Aufteilung ist nicht gemessen. Die Ersparnis wird aus der Differenz zwischen Netzstrom- und Solarstromtarif berechnet.</div></div>
     </div>
+    <div class="card" id="easeeLiveCard" style="margin-top:15px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div><h3>Easee · Aktuelle Ladevorgänge</h3><p class="muted small">Live-Status deiner verbundenen Ladestationen.</p></div>
+        <button class="btn alt" id="refreshEaseeLiveBtn" type="button">Jetzt aktualisieren</button>
+      </div>
+      <div id="easeeLiveMessage" class="alert">Easee-Livedaten werden geladen …</div>
+      <div id="easeeLiveList" class="grid"></div>
+      <div id="easeeLiveUpdated" class="small muted" style="margin-top:9px"></div>
+    </div>
     <div class="card" id="welcomeCard" style="margin-top:15px"><h3>Willkommen bei SolarAbrechnung</h3><p class="muted small">Lege zuerst eine Liegenschaft und danach die zugehörigen Bezüger mit ihren Smart-me-Zählernummern an. Anschliessend kannst du die Excel-Exporte importieren.</p><div id="setupHint" class="alert">Noch keine Liegenschaft vorhanden. Beginne mit «Liegenschaft hinzufügen».</div></div>
     
   </section>
   <section class="panel" id="panel-properties"><div class="card"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><div><h3>Meine Liegenschaften</h3><p class="muted small">Jede Liegenschaft wird separat verwaltet und abgerechnet.</p></div><button class="btn" id="addPropertyBtn">+ Hinzufügen</button></div><div id="propertyList" class="empty">Noch keine Liegenschaft erfasst.</div></div></section>
   <section class="panel" id="panel-customers"><div class="card"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><div><h3>Bezüger & Smart-me-Zähler</h3><p class="muted small">Ordne jeden Zähler einem Bezüger und einer Liegenschaft zu.</p></div><button class="btn" id="addCustomerBtn">+ Bezüger hinzufügen</button></div><div id="customerList" class="empty">Noch keine Bezüger erfasst.</div></div></section>
   <section class="panel" id="panel-import">
-    <div class="card" style="margin-bottom:14px">
-      <h3>Direkte Smart-me-Verbindung</h3>
-      <p class="muted small">Mit der Verbindung holt das Portal die Quartalswerte beim Erstellen der Rechnung selbst aus der Smart-me-Cloud. Der Excel-Import ist dann nicht mehr nötig. Zugangsdaten werden verschlüsselt im Worker gespeichert. Am besten einen API-Key mit reinen Leserechten verwenden (Smart-me-Portal → API → API Keys).</p>
-      <div class="field"><label for="smartmeApiKey">API-Key</label><div class="pwwrap"><input id="smartmeApiKey" type="password" autocomplete="off" placeholder="API-Key aus dem Smart-me-Portal"><button type="button" class="pwtoggle" data-pw-toggle="smartmeApiKey" aria-label="Anzeigen" title="Anzeigen"></button></div></div>
-      <p class="muted small" style="margin:0">Oder statt API-Key Benutzername und Passwort:</p>
-      <div class="grid two">
-        <div class="field"><label for="smartmeUser">Smart-me-Benutzername</label><input id="smartmeUser" autocomplete="off"></div>
-        <div class="field"><label for="smartmePass">Smart-me-Passwort</label><div class="pwwrap"><input id="smartmePass" type="password" autocomplete="new-password"><button type="button" class="pwtoggle" data-pw-toggle="smartmePass" aria-label="Anzeigen" title="Anzeigen"></button></div></div>
-      </div>
-      <div class="toolbar"><button class="btn" id="smartmeSaveBtn">Verbindung speichern</button><button class="btn alt" id="smartmeCheckBtn">Zähler anzeigen</button><button class="btn danger" id="smartmeDeleteBtn">Verbindung trennen</button></div>
-      <p id="smartmeApiMessage" class="small muted" aria-live="polite">Noch keine Smart-me-Verbindung geprüft.</p>
-      <div id="smartmeDevices"></div>
-    </div>
-    <!-- Manueller Excel-Import bleibt intern erhalten, wird im Portal aber nicht mehr angezeigt. -->
-    <div style="display:none" aria-hidden="true">
     <div class="grid two"><div class="card"><h3>Smart-me-Excel importieren</h3><p class="muted small">Mehrere Bezügerdateien für dasselbe vollständige Kalenderquartal auswählen.</p><div class="drop"><b>Dateien auswählen</b><p class="muted small">Excel .xlsx – mehrere Dateien möglich</p><input id="excelFiles" type="file" accept=".xlsx,.xls" multiple></div><div class="toolbar"><button class="btn" id="inspectFilesBtn">Dateien prüfen</button><button class="btn alt" id="saveImportBtn" disabled>Import in Firebase speichern</button></div><div id="importMessage" class="small muted">Noch keine Dateien ausgewählt.</div></div>
     <div class="card"><h3>Import-Regeln</h3><ul class="small muted"><li>Bezüger/Zähler wird aus B2 erkannt.</li><li>Abrechnungszeitraum wird aus B3 gelesen.</li><li>Gesamtbezug wird in Spalte E bei «Import Total» bzw. «Bezug Total» gesucht.</li><li>Alle Dateien müssen dasselbe volle Kalenderquartal enthalten.</li><li>Jeder Zähler darf nur einmal vorkommen.</li></ul></div></div>
     <div class="card" style="margin-top:14px"><h3>Prüfergebnis</h3><div id="importPreview" class="empty">Nach der Dateiprüfung erscheint hier die Übersicht.</div></div>
-      </div>
   </section>
   <section class="panel" id="panel-easee">
     <div class="card">
@@ -334,7 +242,8 @@ tfoot th{color:#24715e}
       <p class="muted small">Verbinde dein eigenes Easee-Konto. Das Passwort wird nur für die Anmeldung verwendet und nicht gespeichert. Der erneuerte Token wird verschlüsselt im Cloudflare-Worker abgelegt.</p>
       <div class="grid two">
         <div class="field"><label for="easeeUsername">Easee-Benutzername / E-Mail</label><input id="easeeUsername" autocomplete="username" placeholder="Easee-Anmeldeadresse"></div>
-      <div class="field"><label for="easeePassword">Easee-Passwort</label><div class="pwwrap"><input id="easeePassword" type="password" autocomplete="current-password" placeholder="Passwort nur zur Verbindung"><button type="button" class="pwtoggle" data-pw-toggle="easeePassword" aria-label="Passwort anzeigen" title="Passwort anzeigen"></button></div></div>
+        <div class="field"><label for="easeePassword">Easee-Passwort</label><input id="easeePassword" type="password" autocomplete="current-password" placeholder="Passwort nur zur Verbindung"></div>
+      </div>
       <div class="toolbar"><button class="btn" id="easeeConnectBtn">Easee verbinden</button><button class="btn alt" id="easeeRefreshSitesBtn">Verbindung prüfen</button><button class="btn danger" id="easeeDisconnectBtn">Verbindung trennen</button></div>
       <p id="easeeApiMessage" class="small muted" aria-live="polite">Noch keine Easee-Verbindung eingerichtet.</p>
       <div class="grid two" style="margin-top:12px">
@@ -362,42 +271,24 @@ tfoot th{color:#24715e}
     </div>
   </section>
   <section class="panel" id="panel-tariffs"><div class="card"><h3>Tarife je Liegenschaft</h3><p class="muted small">Preise in Rappen pro kWh. Die Einstellungen werden in Firestore gespeichert.</p><div class="field"><label for="tariffProperty">Liegenschaft</label><select id="tariffProperty"></select></div><div class="grid two"><div class="field"><label for="gridRp">Netzstrom Rp./kWh</label><input id="gridRp" type="number" min="0" step="0.01" value="0"></div><div class="field"><label for="solarRp">Solarstrom Rp./kWh</label><input id="solarRp" type="number" min="0" step="0.01" value="0"></div><div class="field"><label for="reductionMode">Reduktionsart</label><select id="reductionMode"><option value="percent">Rabatt in Prozent</option><option value="fixed">Pauschalabzug CHF</option></select></div><div class="field"><label for="reductionValue">Reduktion</label><input id="reductionValue" type="number" min="0" step="0.01" value="0"></div></div><div class="grid two"><div class="field"><label for="meterRent">Zählermiete CHF pro Rechnung</label><input id="meterRent" type="number" min="0" step="0.05" value="0"></div><div class="field"><label for="payDays">Zahlungsfrist (Tage)</label><input id="payDays" type="number" min="0" step="1" value="30"></div></div>
-<div class="sec-title">Easee (Elektroauto-Laden)</div><p class="muted small">Tarife für den Easee-Ladestrom. Leer lassen = es gelten die normalen Netz- und Solarstrom-Tarife oben.</p>
-<div class="grid two"><div class="field"><label for="easeeSolarRp">Easee Solarstrom Rp./kWh</label><input id="easeeSolarRp" type="number" min="0" step="0.01" placeholder="wie Solarstrom oben"></div><div class="field"><label for="easeeGridRp">Easee Netzstrom Rp./kWh</label><input id="easeeGridRp" type="number" min="0" step="0.01" placeholder="wie Netzstrom oben"></div><div class="field"><label for="easeeSolarPct">Easee Solaranteil beim Laden (%)</label><input id="easeeSolarPct" type="number" min="0" max="100" step="0.01" placeholder="37.72 (vereinbart: 15.77 von 41.80 kWh)"></div></div>
 <div class="sec-title">Rechnungssteller &amp; Zahlung</div><p class="muted small">Diese Angaben erscheinen auf der Rechnung und im Schweizer QR-Zahlteil.</p>
 <div class="grid two"><div class="field"><label for="crName">Name / Firma</label><input id="crName" placeholder="Max Muster"></div><div class="field"><label for="crIban">IBAN (CH/LI)</label><input id="crIban" placeholder="CH00 0000 0000 0000 0000 0"></div><div class="field"><label for="crStreet">Strasse</label><input id="crStreet"></div><div class="field"><label for="crHouse">Hausnummer</label><input id="crHouse"></div><div class="field"><label for="crPostal">PLZ</label><input id="crPostal"></div><div class="field"><label for="crCity">Ort</label><input id="crCity"></div><div class="field"><label for="crEmail">E-Mail (auf Rechnung)</label><input id="crEmail" type="email"></div><div class="field"><label for="crPhone">Telefon (auf Rechnung)</label><input id="crPhone"></div></div>
 <button class="btn" id="saveTariffBtn">Tarife speichern</button><span id="tariffMessage" class="small muted" style="margin-left:10px"></span></div></section>
   <section class="panel" id="panel-invoices">
     <div class="card"><h3>Rechnungen erstellen</h3><p class="muted small">Liegenschaft und das neueste importierte Quartal werden automatisch erkannt. Die Solar-Manager-Daten werden beim Erstellen abgerufen.</p>
       <div class="field"><label for="invoiceProperty">Liegenschaft</label><select id="invoiceProperty"></select></div>
-      <div class="field"><label for="invoiceCustomer">Bezüger</label><select id="invoiceCustomer"><option value="">Alle Bezüger</option></select></div>
-      <div class="grid two" style="margin:0">
-        <div class="field"><label for="invoiceYear">Jahr</label><select id="invoiceYear" aria-label="Abrechnungsjahr"></select></div>
-        <div class="field"><label for="invoiceQuarter">Quartal</label><select id="invoiceQuarter" aria-label="Abrechnungsquartal"></select></div>
-      </div>
-      <input type="hidden" id="invoicePeriod">
+      <div class="field"><label for="invoicePeriod">Abrechnungsquartal</label><input id="invoicePeriod" type="text" readonly placeholder="Wird automatisch erkannt"></div>
       <button class="btn" id="createInvoiceBtn">Rechnungen erstellen</button><div id="invoiceMessage" class="alert" style="display:none"></div><div id="invoicePreview"></div>
     </div>
-    <div class="card" style="margin-top:15px"><h3>Rechnungsregister</h3>
-      <div class="reg-toolbar">
-        <div class="field reg-search"><label for="invoiceSearch">Rechnungen durchsuchen</label><input id="invoiceSearch" type="search" placeholder="Rechnungsnummer, Bezüger, Liegenschaft oder Quartal …"></div>
-        <div class="field"><label for="invoiceFilterYear">Jahr</label><select id="invoiceFilterYear"><option value="">Alle Jahre</option></select></div>
-        <div class="field"><label for="invoiceFilterProperty">Liegenschaft</label><select id="invoiceFilterProperty"><option value="">Alle Liegenschaften</option></select></div>
-        <div class="field"><label for="invoiceFilterCustomer">Bezüger</label><select id="invoiceFilterCustomer"><option value="">Alle Bezüger</option></select></div>
-        <div class="field"><label for="invoiceFilterStatus">Zahlungsstatus</label><select id="invoiceFilterStatus"><option value="">Alle Status</option><option value="open">Offen</option><option value="overdue">Überfällig</option><option value="paid">Bezahlt</option></select></div>
-        <div class="field"><label for="invoiceSort">Sortieren nach</label><select id="invoiceSort"><option value="period">Neueste zuerst</option><option value="due">Fälligkeit</option><option value="amount-desc">Betrag: hoch → tief</option><option value="amount-asc">Betrag: tief → hoch</option><option value="customer">Bezüger A–Z</option></select></div>
-        <div class="toolbar reg-actions"><button class="btn alt" id="invoiceFilterReset">Filter zurücksetzen</button><button class="btn gold" id="invoiceCsvBtn">Als CSV exportieren</button></div>
-      </div>
-      <div id="invoiceRegisterHint" class="reg-hint">Nutze Suche und Filter, um deine Rechnungen gezielt zu finden.</div>
-      <div id="invoiceList" class="empty">Noch keine definitiven Rechnungen vorhanden.</div></div>
+    <div class="card" style="margin-top:15px"><h3>Rechnungsregister</h3><div id="invoiceList" class="empty">Noch keine definitiven Rechnungen vorhanden.</div></div>
   </section>
   <section class="panel" id="panel-solar"><div class="card"><h3>Solar-Manager-Verbindung</h3><p class="muted small">Deine Zugangsdaten werden über den sicheren Cloudflare-Worker verschlüsselt gespeichert. Den API-Schlüssel nicht weitergeben.</p><div class="field"><label for="solarGatewayId">Gateway-ID</label><input id="solarGatewayId" placeholder="Gateway-ID eingeben"></div><div class="field"><label for="solarApiKey">Solar-Manager API-Schlüssel</label><input id="solarApiKey" type="password" placeholder="Persönlichen API-Schlüssel eingeben"></div><div class="toolbar"><button class="btn" id="saveSolarConnectionBtn">Verbindung speichern</button><button class="btn danger" id="deleteSolarConnectionBtn">Verbindung löschen</button></div><p id="solarConnectionMessage" class="small muted"></p></div></section>
 </div>
 </main>
 
 <div id="propertyModal" class="modal hidden"><div class="card"><h2>Liegenschaft erfassen</h2><div class="field"><label>Name der Liegenschaft</label><input id="pName" placeholder="z. B. Mehrfamilienhaus Musterstrasse"></div><div class="grid two"><div class="field"><label>Strasse</label><input id="pStreet"></div><div class="field"><label>Hausnummer</label><input id="pHouse"></div><div class="field"><label>PLZ</label><input id="pPostal"></div><div class="field"><label>Ort</label><input id="pCity"></div></div><div class="field"><label>Land</label><input id="pCountry" value="CH"></div><div class="toolbar"><button class="btn" id="savePropertyBtn">Speichern</button><button class="btn alt" data-close="propertyModal">Abbrechen</button></div><div id="propertyError" class="small" style="color:var(--red)"></div></div></div>
-<div id="customerModal" class="modal hidden"><div class="card"><h2 id="customerModalTitle">Bezüger erfassen</h2><div class="field"><label>Liegenschaft</label><select id="cProperty"></select></div><div class="grid two"><div class="field"><label>Name / Wohnung</label><input id="cName" placeholder="Wohnung 1 / Familie Muster"></div><div class="field"><label>Smart-me-Zählernummer</label><input id="cMeter" inputmode="numeric" placeholder="123456"></div><div class="field"><label>E-Mail (optional)</label><input id="cEmail" type="email"></div><div class="field"><label>Strasse</label><input id="cStreet"></div><div class="field"><label>Hausnummer</label><input id="cHouse"></div><div class="field"><label>PLZ</label><input id="cPostal"></div><div class="field"><label>Ort</label><input id="cCity"></div></div><div class="toolbar"><button class="btn" id="saveCustomerBtn">Speichern</button><button class="btn alt" data-close="customerModal">Abbrechen</button></div><div id="customerError" class="small" style="color:var(--red)"></div></div></div>
-<div id="invoiceViewer" class="viewer hidden"><div class="bar"><b id="viewerTitle">Rechnungen</b><span style="flex:1"></span><button class="btn gold" id="pdfInvoicesBtn">Als PDF (A4) herunterladen</button><button class="btn alt" id="printInvoicesBtn">Drucken / als PDF speichern</button><button class="btn alt" id="closeViewerBtn">Schliessen</button></div><iframe id="invoiceFrame" title="Rechnungsvorschau"></iframe></div>
+<div id="customerModal" class="modal hidden"><div class="card"><h2>Bezüger erfassen</h2><div class="field"><label>Liegenschaft</label><select id="cProperty"></select></div><div class="grid two"><div class="field"><label>Name / Wohnung</label><input id="cName" placeholder="Wohnung 1 / Familie Muster"></div><div class="field"><label>Smart-me-Zählernummer</label><input id="cMeter" inputmode="numeric" placeholder="123456"></div><div class="field"><label>E-Mail (optional)</label><input id="cEmail" type="email"></div><div class="field"><label>Strasse</label><input id="cStreet"></div><div class="field"><label>Hausnummer</label><input id="cHouse"></div><div class="field"><label>PLZ</label><input id="cPostal"></div><div class="field"><label>Ort</label><input id="cCity"></div></div><div class="toolbar"><button class="btn" id="saveCustomerBtn">Speichern</button><button class="btn alt" data-close="customerModal">Abbrechen</button></div><div id="customerError" class="small" style="color:var(--red)"></div></div></div>
+<div id="invoiceViewer" class="viewer hidden"><div class="bar"><b id="viewerTitle">Rechnungen</b><span style="flex:1"></span><button class="btn gold" id="printInvoicesBtn">Drucken / als PDF speichern</button><button class="btn alt" id="closeViewerBtn">Schliessen</button></div><iframe id="invoiceFrame" title="Rechnungsvorschau"></iframe></div>
 <footer class="site"><div class="container"><div class="footer-grid">
  <div><a class="brand" href="https://marcoae-png.github.io/Solarabrechnung/" target="_blank" rel="noopener"><span class="brandmark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.4"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12m9.9 9.9 2.12 2.12M2 12h3m14 0h3M4.93 19.07l2.12-2.12m9.9-9.9 2.12-2.12"/></svg></span><span class="brandname">Solar<span>Abrechnung</span>.ch</span></a><p>Die praktische Lösung für den strukturierten Solarstrom-Abrechnungsprozess.</p></div>
  <div><h4>Navigation</h4><a class="fl" href="https://marcoae-png.github.io/Solarabrechnung/#vorteile" target="_blank" rel="noopener">Für wen?</a><a class="fl" href="https://marcoae-png.github.io/Solarabrechnung/#funktionen" target="_blank" rel="noopener">Funktionen</a><a class="fl" href="https://marcoae-png.github.io/Solarabrechnung/#ablauf" target="_blank" rel="noopener">So funktioniert's</a><a class="fl" href="https://marcoae-png.github.io/Solarabrechnung/#preise" target="_blank" rel="noopener">Preise</a></div>
@@ -423,26 +314,9 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const $ = id => document.getElementById(id);
-
-const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
-const EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.9 10.9 0 0 1 12 19C5 19 1 12 1 12a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A10.9 10.9 0 0 1 12 5c7 0 11 7 11 7a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/></svg>';
-document.querySelectorAll("[data-pw-toggle]").forEach(b=>{
-  b.innerHTML=EYE;
-  b.addEventListener("click",()=>{
-    const input=document.getElementById(b.dataset.pwToggle);
-    const show=input.type==="password";
-    input.type=show?"text":"password";
-    b.innerHTML=show?EYE_OFF:EYE;
-    const t=show?"Passwort verbergen":"Passwort anzeigen";
-    b.title=t;b.setAttribute("aria-label",t);
-  });
-});
-
-
-  
 let currentUser = null, properties = [], customers = [], imports = [], pendingImport = null;
 let easeeImports = [], easeeMappings = {};
-let smartmeConnected = false;
+let easeeLiveTimer = null, easeeLiveSiteId = "";
 let invoices = [], invoicesError = "", draftInvoices = [], draftMeta = null;
 let parsedFiles = [];
 
@@ -476,14 +350,6 @@ async function solarDataRequest(path) {
   if (!response.ok) throw new Error(data.error || "Solar-Manager-Daten konnten nicht geladen werden.");
   return data;
 }
-async function smartmeApiRequest(path, method="GET", body=null) {
-  if (!currentUser) throw new Error("Bitte zuerst anmelden.");
-  const token=await currentUser.getIdToken();
-  const response=await fetch(SOLAR_API_BASE+path,{method,headers:{"Authorization":"Bearer "+token,"Accept":"application/json","Content-Type":"application/json"},...(body?{body:JSON.stringify(body)}:{})});
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok) throw new Error(data.error||"Smart-me-Anfrage fehlgeschlagen.");
-  return data;
-}
 async function easeeApiRequest(path, method="GET", body=null) {
   if (!currentUser) throw new Error("Bitte zuerst im SolarAbrechnung-Portal anmelden.");
   const token=await currentUser.getIdToken();
@@ -492,6 +358,51 @@ async function easeeApiRequest(path, method="GET", body=null) {
   if(!response.ok) throw new Error(data.error||"Easee-Anfrage fehlgeschlagen.");
   return data;
 }
+async function refreshEaseeLiveDashboard() {
+  const message = $("easeeLiveMessage"), list = $("easeeLiveList"), updated = $("easeeLiveUpdated");
+  if (!currentUser) return;
+  message.className = "alert";
+  message.textContent = "Easee-Livedaten werden abgefragt …";
+  try {
+    if (!easeeLiveSiteId) {
+      const connection = await easeeApiRequest("/api/easee-connection");
+      if (!connection.connected) {
+        list.innerHTML = "";
+        message.textContent = "Noch keine Easee-Verbindung eingerichtet. Verbinde dein Easee-Konto im Bereich «Easee-Import».";
+        updated.textContent = "";
+        return;
+      }
+      const sites = await easeeApiRequest("/api/easee-sites");
+      const firstSite = (sites.sites || [])[0];
+      easeeLiveSiteId = String(firstSite?.siteId || firstSite?.id || "");
+      if (!easeeLiveSiteId) throw new Error("Es wurde keine Easee-Liegenschaft gefunden.");
+    }
+    const result = await easeeApiRequest("/api/easee-status?" + new URLSearchParams({siteId:easeeLiveSiteId}));
+    const chargers = Array.isArray(result.chargers) ? result.chargers : [];
+    if (!chargers.length) {
+      list.innerHTML = "";
+      message.className = "alert";
+      message.textContent = "Für diese Easee-Site wurden keine Ladestationen gefunden.";
+    } else {
+      list.innerHTML = chargers.map(ch => {
+        const power = Number(ch.totalPower || 0), energy = Number(ch.sessionEnergy || 0);
+        const charging = power > 0.05;
+        const status = charging ? "Lädt gerade" : (ch.isOnline ? "Online · keine Ladung" : "Nicht verbunden");
+        const statusClass = charging ? "ok" : (ch.isOnline ? "" : "error");
+        return `<div class="metric"><span>${esc(ch.name || "Easee-Ladestation")}</span><b style="font-size:18px">${status}</b><div style="display:flex;justify-content:space-between;gap:10px;margin-top:12px"><div><small class="muted">Aktuelle Leistung</small><div><b>${power.toLocaleString("de-CH",{minimumFractionDigits:1,maximumFractionDigits:2})} kW</b></div></div><div><small class="muted">Energie aktuelle Ladung</small><div><b>${energy.toLocaleString("de-CH",{minimumFractionDigits:2,maximumFractionDigits:2})} kWh</b></div></div></div>${ch.observationError?`<small class="muted">${esc(ch.observationError)}</small>`:""}</div>`;
+      }).join("");
+      const active = chargers.filter(ch => Number(ch.totalPower || 0) > 0.05).length;
+      message.className = "alert ok";
+      message.textContent = active ? `${active} Ladestation(en) laden aktuell.` : "Aktuell wird an keiner Easee-Ladestation geladen.";
+    }
+    updated.textContent = "Zuletzt aktualisiert: " + new Date().toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  } catch (e) {
+    message.className = "alert error";
+    message.textContent = "Easee-Livedaten konnten nicht geladen werden: " + e.message;
+    list.innerHTML = "";
+  }
+}
+
 function quarterDates(period) {
   const m=String(period||"").match(/^(\d{4}) Q([1-4])$/i);
   if(!m) throw new Error("Der Abrechnungszeitraum ist ungültig.");
@@ -625,7 +536,11 @@ async function loadAll() {
   catch(e){ invoices=[]; invoicesError=e.message; }
   renderAll();
   loadEaseeConnection().catch(()=>{});
-  loadSmartmeConnection().catch(e=>{smartmeMsg("Smart-me-Status konnte nicht geladen werden: "+e.message+" (Worker aktualisiert und D1-Tabelle angelegt?)","error");});
+  refreshEaseeLiveDashboard();
+  if (easeeLiveTimer) clearInterval(easeeLiveTimer);
+  easeeLiveTimer = setInterval(() => {
+    if (currentUser && !document.hidden) refreshEaseeLiveDashboard();
+  }, 60000);
 }
 function periodValue(period) {
   const m=String(period||"").match(/(\d{4}).*?Q([1-4])/i);
@@ -633,167 +548,34 @@ function periodValue(period) {
   const d=String(period||"").match(/(\d{4})-(\d{2})/);
   return d ? Number(d[1])*10+Math.ceil(Number(d[2])/3) : 0;
 }
-const FIRST_BILLING_YEAR=2023;
-function completedQuarters(limit=Infinity){
-  const out=[], now=new Date(); let y=now.getFullYear(), q=Math.floor(now.getMonth()/3)+1;
-  while(out.length<limit){q--;if(q<1){q=4;y--;}if(y<FIRST_BILLING_YEAR)break;out.push(`${y} Q${q}`);}
-  return out;
-}
-function quarterRange(period){
-  const m=String(period||"").match(/^(\d{4}) Q([1-4])$/i);
-  if(!m) throw new Error("Der Abrechnungszeitraum ist ungültig.");
-  const y=Number(m[1]), q=Number(m[2]), pad=n=>String(n).padStart(2,"0");
-  const start=`${y}-${pad((q-1)*3+1)}-01`;
-  const endExcl=q===4?`${y+1}-01-01`:`${y}-${pad(q*3+1)}-01`;
-  return {start,endExcl,lastDay:quarterDates(period).to.slice(0,10)};
-}
-async function loadSmartmeConnection(){
-  const data=await smartmeApiRequest("/api/smartme-connection");
-  smartmeConnected=!!data.connected;
-  $("smartmeApiMessage").className=smartmeConnected?"small":"small muted";
-  $("smartmeApiMessage").textContent=smartmeConnected?"Smart-me-Konto ist verbunden. Die Quartalswerte werden beim Erstellen der Rechnung automatisch abgerufen.":"Noch keine Smart-me-Verbindung eingerichtet.";
-  refreshInvoicePeriod();
-  return data;
-}
-function smartmeMsg(t,cls="muted"){$("smartmeApiMessage").className="small "+(cls==="error"?"alert error":cls);$("smartmeApiMessage").textContent=t;}
-$("smartmeSaveBtn").onclick=async()=>{
-  try{
-    const apiKey=$("smartmeApiKey").value.trim(), userName=$("smartmeUser").value.trim(), password=$("smartmePass").value;
-    if(!apiKey&&!(userName&&password)) throw new Error("Bitte API-Key oder Benutzername und Passwort eingeben.");
-    $("smartmeSaveBtn").disabled=true; smartmeMsg("Smart-me-Zugang wird geprüft …");
-    const data=await smartmeApiRequest("/api/smartme-connection","POST",apiKey?{apiKey}:{userName,password});
-    $("smartmeApiKey").value=""; $("smartmePass").value="";
-    smartmeConnected=true; refreshInvoicePeriod();
-    smartmeMsg(`Smart-me verbunden · ${data.deviceCount} Gerät(e) gefunden. Zugang verschlüsselt gespeichert.`,"ok");
-  }catch(e){smartmeMsg(e.message,"error");}
-  finally{$("smartmeSaveBtn").disabled=false;}
-};
-$("smartmeDeleteBtn").onclick=async()=>{
-  if(!confirm("Smart-me-Verbindung wirklich trennen und gespeicherte Zugangsdaten löschen?")) return;
-  try{await smartmeApiRequest("/api/smartme-connection","DELETE");smartmeConnected=false;$("smartmeDevices").innerHTML="";refreshInvoicePeriod();smartmeMsg("Smart-me-Verbindung getrennt. Bereits importierte Quartalswerte bleiben erhalten.","ok");}
-  catch(e){smartmeMsg(e.message,"error");}
-};
-$("smartmeCheckBtn").onclick=async()=>{
-  try{
-    smartmeMsg("Smart-me-Zähler werden geladen …");
-    const data=await smartmeApiRequest("/api/smartme-devices");
-    const rows=(data.devices||[]).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),"de"));
-    $("smartmeDevices").innerHTML=rows.length?`<div class="toolbar"><div class="field" style="margin:0"><label for="smartmeRawDate">Stichtag für «Rohdaten»</label><input id="smartmeRawDate" type="date" value="${esc(quarterRange(completedQuarters(1)[0]).start)}"></div></div><div class="table-wrap"><table><thead><tr><th>Name</th><th>Zählernummer</th><th>Zählerstand</th><th>Bezüger im Portal</th><th></th></tr></thead><tbody>${rows.map(d=>{const c=customers.find(x=>String(x.meterId)===String(d.serial));return `<tr><td>${esc(d.name)}</td><td>${esc(d.serial)}</td><td>${d.reading==null?"–":fmtKwh(d.reading)}</td><td>${c?`<b>${esc(c.name)}</b>`:'<span class="muted">nicht zugeordnet</span>'}</td><td><button class="btn alt" data-smartme-raw="${esc(d.id)}">Rohdaten</button></td></tr>`;}).join("")}</tbody></table></div><pre id="smartmeRaw" class="small" style="white-space:pre-wrap;max-height:260px;overflow:auto;margin:10px 0 0"></pre>`:'<div class="empty">Keine Geräte gefunden.</div>';
-    smartmeMsg(`${rows.length} Smart-me-Gerät(e). Die Zählernummer muss mit der Zählernummer des Bezügers übereinstimmen.`,"ok");
-  }catch(e){smartmeMsg(e.message,"error");}
-};
-document.addEventListener("click",async e=>{
-  const b=e.target.closest("[data-smartme-raw]"); if(!b) return;
-  try{
-    const day=$("smartmeRawDate")?.value||quarterRange(completedQuarters(1)[0]).start;
-    $("smartmeRaw").textContent="Lade …";
-    const data=await smartmeApiRequest("/api/smartme-raw?"+new URLSearchParams({deviceId:b.dataset.smartmeRaw,date:day}));
-    $("smartmeRaw").textContent="Zählerstand am "+day+":\n"+JSON.stringify(data,null,2);
-  }catch(err){$("smartmeRaw").textContent=err.message;}
-});
-// Holt Quartalswerte aus Smart-me und speichert sie wie einen Import.
-async function autoImportSmartmeForPeriod(propertyId,period,customerId){
-  if(!smartmeConnected) return {connected:false};
-  const range=quarterRange(period);
-  if(range.endExcl>new Date().toISOString().slice(0,10)) return {connected:true,skipped:"Quartal noch nicht abgeschlossen – vorhandene Importe werden verwendet."};
-  const targets=customers.filter(c=>c.propertyId===propertyId&&(!customerId||c.id===customerId));
-  if(!targets.length) return {connected:true,skipped:"Keine Bezüger vorhanden."};
-  const data=await smartmeApiRequest("/api/smartme-quarter?"+new URLSearchParams({from:range.start,to:range.endExcl,meters:targets.map(c=>String(c.meterId)).join(",")}));
-  const old=latestRows(imports.filter(x=>x.propertyId===propertyId&&x.period===period));
-  const rows=[], problems=[], diffs=[], notes=[];
-  for(const m of data.meters||[]){
-    const c=targets.find(x=>String(x.meterId)===String(m.meter));
-    if(m.startDate&&m.startDate!==range.start&&m.kwh!=null) notes.push(`${c?.name||m.meter} (Zähler ${m.meter}): Kein Zählerstand am ${isoToCh(range.start)} – Verbrauch ab ${isoToCh(m.startDate)} gerechnet`);
-    if(m.kwh==null||!Number.isFinite(Number(m.kwh))){problems.push(m.startReading==null?`Zähler ${m.meter}: Anfangsstand am ${isoToCh(range.start)} fehlt (Smart-me-Antwort: ${m.debug||"keine Diagnose – Worker mit Patch deployt?"})`:`Zähler ${m.meter}: Endstand am ${isoToCh(range.endExcl)} fehlt (Anfangsstand ${fmtKwh(m.startReading)} vorhanden)`);continue;}
-    if(Number(m.kwh)<0){problems.push(`Zähler ${m.meter}: negativer Verbrauch (${m.kwh})`);continue;}
-    rows.push({fileName:"Smart-me API",meterId:String(m.meter),customerId:c.id,customerName:c.name,propertyId,start:range.start,end:range.lastDay,period,kwh:Number(m.kwh),startReading:m.startReading,endReading:m.endReading});
-    const prev=old.find(o=>String(o.meterId)===String(m.meter));
-    if(prev&&Math.abs(Number(prev.kwh)-Number(m.kwh))>0.5) diffs.push(`${c.name}: bisher ${fmtKwh(prev.kwh)}, Smart-me API ${fmtKwh(m.kwh)}`);
-  }
-  const missing=(data.missing||[]).map(String);
-  if(missing.length) problems.push("Nicht in Smart-me gefunden: Zähler "+missing.join(", "));
-  const uncovered=problems.filter(x=>!x.startsWith("Nicht in Smart-me")||true);
-  if(problems.length&&!rows.length&&!old.length) throw new Error("Smart-me-Abruf unvollständig: "+problems.join("; "));
-  if(rows.length){
-    const rec={ownerUid:currentUser.uid,propertyId,period,rows,smartmeTotalKwh:rows.reduce((a,x)=>a+x.kwh,0),status:"smartme-api",source:"smartme-api",createdAt:serverTimestamp()};
-    await addDoc(collection(db,"imports"),rec);
-    imports.push({...rec,id:"api-"+Date.now(),createdAt:{toMillis:()=>Date.now()}});
-  }
-  return {connected:true,imported:rows.length,problems:uncovered,diffs,notes};
-}
-function refreshInvoiceCustomers() {
-  const propertyId=$("invoiceProperty").value, select=$("invoiceCustomer"), previous=select.value;
-  const list=customers.filter(c=>c.propertyId===propertyId).sort((a,b)=>String(a.name).localeCompare(String(b.name),"de"));
-  select.innerHTML='<option value="">Alle Bezüger</option>'+list.map(c=>`<option value="${esc(c.id)}">${esc(c.name)} · Zähler ${esc(c.meterId)}</option>`).join("");
-  if(list.some(c=>c.id===previous)) select.value=previous;
-}
-function syncInvoicePeriod(){
-  const y=$("invoiceYear").value, q=$("invoiceQuarter").value;
-  $("invoicePeriod").value=(y&&q)?`${y} Q${q}`:"";
-}
-function fillInvoiceQuarters(preferred){
-  const y=$("invoiceYear").value, sel=$("invoiceQuarter");
-  const prev=preferred||sel.value;
-  const qs=[...new Set(invoicePeriodList.filter(p=>p.startsWith(y+" ")).map(p=>p.slice(-1)))].sort((a,b)=>Number(b)-Number(a));
-  sel.innerHTML=qs.map(q=>`<option value="${q}">Q${q} (${["Jan–Mär","Apr–Jun","Jul–Sep","Okt–Dez"][q-1]})</option>`).join("");
-  if(qs.includes(prev)) sel.value=prev; else if(qs.length) sel.value=qs[0];
-  sel.disabled=!qs.length;
-  syncInvoicePeriod();
-}
-let invoicePeriodList=[];
 function refreshInvoicePeriod() {
   const propertyId=$("invoiceProperty").value;
-  const ySel=$("invoiceYear");
-  const prevPeriod=$("invoicePeriod").value;
-  invoicePeriodList=[...new Set([...imports,...easeeImports].filter(x=>x.propertyId===propertyId).map(x=>x.period).filter(Boolean).concat(completedQuarters()))];
-  invoicePeriodList.sort((a,b)=>periodValue(b)-periodValue(a));
-  const years=[...new Set(invoicePeriodList.map(p=>p.slice(0,4)))];
-  const prevYear=ySel.value;
-  ySel.innerHTML=years.map(y=>`<option value="${y}">${y}</option>`).join("");
-  const wantYear=prevPeriod?prevPeriod.slice(0,4):prevYear;
-  if(years.includes(wantYear)) ySel.value=wantYear; else if(years.length) ySel.value=years[0];
-  ySel.disabled=!years.length;
-  fillInvoiceQuarters(prevPeriod?prevPeriod.slice(-1):"");
-  ySel.onchange=()=>fillInvoiceQuarters("");
-  $("invoiceQuarter").onchange=syncInvoicePeriod;
-  ySel.title="Alle abgeschlossenen Quartale seit "+FIRST_BILLING_YEAR;
+  const periods=[...new Set([...imports,...easeeImports].filter(x=>x.propertyId===propertyId).map(x=>x.period).filter(Boolean))];
+  periods.sort((a,b)=>periodValue(b)-periodValue(a));
+  $("invoicePeriod").value=periods[0]||"";
+  $("invoicePeriod").placeholder=periods.length?"Automatisch erkannt":"Noch keine Messdaten für diese Liegenschaft";
 }
 function renderAll() {
   $("mProperties").textContent=properties.length;
   $("mCustomers").textContent=customers.length;
   $("mImports").textContent=new Set([...imports,...easeeImports].map(x=>x.period).filter(Boolean)).size;
-  const moneyCHF=value=>new Intl.NumberFormat("de-CH",{style:"currency",currency:"CHF"}).format(Number(value)||0);
-  const openInvoices=invoices.filter(x=>(x.paymentStatus||"open")!=="paid");
-  const paidInvoices=invoices.filter(x=>x.paymentStatus==="paid");
-  const openTotal=openInvoices.reduce((sum,x)=>sum+(Number(x.total)||0),0);
-  const paidTotal=paidInvoices.reduce((sum,x)=>sum+(Number(x.total)||0),0);
-  const today=new Date(); today.setHours(0,0,0,0);
-  const overdueInvoices=openInvoices.filter(x=>{const due=invoiceDueDate(x);return due instanceof Date&&!Number.isNaN(due.getTime())&&due<today;});
-  $("mInvoiceCount").textContent=invoices.length;
-  $("mOpenAmount").textContent=moneyCHF(openTotal);
-  $("mOpenCount").textContent=`${openInvoices.length} offene Rechnungen`;
-  $("mPaidAmount").textContent=moneyCHF(paidTotal);
-  $("mPaidCount").textContent=`${paidInvoices.length} bezahlte Rechnungen`;
-  $("mOverdueCount").textContent=overdueInvoices.length;
   $("welcomeCard").classList.toggle("hidden",properties.length>0);
   $("setupHint").textContent=properties.length?"Deine Liegenschaften sind eingerichtet. Verwalte jetzt die Bezüger und importiere die Quartalsdaten.":"Noch keine Liegenschaft vorhanden. Beginne mit «Liegenschaft hinzufügen».";
-  const prevInvoiceProperty=$("invoiceProperty").value;
   const propertyOptions=properties.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("") || '<option value="">Keine Liegenschaft vorhanden</option>';
   ["invoiceProperty","tariffProperty","cProperty","solarDashProperty"].forEach(id=>$(id).innerHTML=propertyOptions);
   if(properties.length) {
-    $("invoiceProperty").value=properties.some(p=>p.id===prevInvoiceProperty)?prevInvoiceProperty:properties[0].id;
+    $("invoiceProperty").value=properties[0].id;
     $("tariffProperty").value=properties[0].id;
     $("cProperty").value=properties[0].id;
   }
-  $("invoiceProperty").onchange=()=>{refreshInvoiceCustomers();refreshInvoicePeriod();};
-  refreshInvoiceCustomers();
+  $("invoiceProperty").onchange=refreshInvoicePeriod;
   $("solarDashProperty").onchange=()=>{populateSolarDashboard();restoreSolarDashboard();};
   populateSolarDashboard();
   restoreSolarDashboard();
   refreshInvoicePeriod();
 
   $("propertyList").innerHTML=properties.length?`<div class="table-wrap"><table><thead><tr><th>Liegenschaft</th><th>Adresse</th><th>Bezüger</th><th></th></tr></thead><tbody>${properties.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${esc([p.street,p.house,p.postal,p.city].filter(Boolean).join(" "))}</td><td>${customers.filter(c=>c.propertyId===p.id).length}</td><td><button class="btn danger" data-del-property="${esc(p.id)}">Löschen</button></td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">Noch keine Liegenschaft erfasst.</div>';
-  $("customerList").innerHTML=customers.length?`<div class="table-wrap"><table><thead><tr><th>Bezüger</th><th>Zähler</th><th>Liegenschaft</th><th>E-Mail</th><th></th></tr></thead><tbody>${customers.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.meterId)}</td><td>${esc(properties.find(p=>p.id===c.propertyId)?.name||"")}</td><td>${esc(c.email||"")}</td><td style="white-space:nowrap"><button class="btn alt" data-edit-customer="${esc(c.id)}">Bearbeiten</button> <button class="btn danger" data-del-customer="${esc(c.id)}">Löschen</button></td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">Noch keine Bezüger erfasst.</div>';
+  $("customerList").innerHTML=customers.length?`<div class="table-wrap"><table><thead><tr><th>Bezüger</th><th>Zähler</th><th>Liegenschaft</th><th>E-Mail</th><th></th></tr></thead><tbody>${customers.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.meterId)}</td><td>${esc(properties.find(p=>p.id===c.propertyId)?.name||"")}</td><td>${esc(c.email||"")}</td><td><button class="btn danger" data-del-customer="${esc(c.id)}">Löschen</button></td></tr>`).join("")}</tbody></table></div>`:'<div class="empty">Noch keine Bezüger erfasst.</div>';
   renderInvoiceRegister();
   renderEaseeMappings();
   if($("tariffProperty").value) loadTariff($("tariffProperty").value).catch(()=>{});
@@ -829,6 +611,11 @@ onAuthStateChanged(auth,async user=>{
     user._trialLeft=t.paid?null:t.left;
   }
   currentUser=user;
+  if (!user) {
+    if (easeeLiveTimer) clearInterval(easeeLiveTimer);
+    easeeLiveTimer = null;
+    easeeLiveSiteId = "";
+  }
   $("loginView").classList.toggle("hidden",!!user);
   $("appView").classList.toggle("hidden",!user);
   if(!user) return;
@@ -841,10 +628,8 @@ $("newPropertyBtn").onclick=$("addPropertyBtn").onclick=()=>{
   ["pName","pStreet","pHouse","pPostal","pCity"].forEach(id=>$(id).value="");
   $("propertyError").textContent=""; openModal("propertyModal");
 };
-let editingCustomerId=null;
 $("addCustomerBtn").onclick=()=>{
   if(!properties.length){alert("Bitte zuerst eine Liegenschaft erfassen.");return;}
-  editingCustomerId=null; $("customerModalTitle").textContent="Bezüger erfassen";
   ["cName","cMeter","cEmail","cStreet","cHouse","cPostal","cCity"].forEach(id=>$(id).value="");
   $("customerError").textContent=""; openModal("customerModal");
 };
@@ -862,27 +647,11 @@ $("saveCustomerBtn").onclick=async()=>{
   try {
     const meter=$("cMeter").value.trim(),name=$("cName").value.trim(),propertyId=$("cProperty").value;
     if(!name||!meter||!propertyId) throw new Error("Name, Zählernummer und Liegenschaft sind Pflicht.");
-    if(customers.some(c=>String(c.meterId)===meter&&c.id!==editingCustomerId)) throw new Error("Diese Zählernummer ist bereits erfasst.");
-    const fields={propertyId,name,meterId:meter,email:$("cEmail").value.trim(),street:$("cStreet").value.trim(),house:$("cHouse").value.trim(),postal:$("cPostal").value.trim(),city:$("cCity").value.trim()};
-    if(editingCustomerId){
-      await updateDoc(doc(db,"customers",editingCustomerId),{...fields,updatedAt:serverTimestamp()});
-    } else {
-      await addDoc(collection(db,"customers"),{ownerUid:currentUser.uid,...fields,createdAt:serverTimestamp()});
-    }
-    editingCustomerId=null;
+    if(customers.some(c=>String(c.meterId)===meter)) throw new Error("Diese Zählernummer ist bereits erfasst.");
+    await addDoc(collection(db,"customers"),{ownerUid:currentUser.uid,propertyId,name,meterId:meter,email:$("cEmail").value.trim(),street:$("cStreet").value.trim(),house:$("cHouse").value.trim(),postal:$("cPostal").value.trim(),city:$("cCity").value.trim(),createdAt:serverTimestamp()});
     closeModal("customerModal"); await loadAll();
   } catch(e) {$("customerError").textContent=e.message;}
 };
-document.addEventListener("click",e=>{
-  const ec=e.target.closest("[data-edit-customer]"); if(!ec) return;
-  const c=customers.find(x=>x.id===ec.dataset.editCustomer); if(!c) return;
-  editingCustomerId=c.id;
-  $("customerModalTitle").textContent="Bezüger bearbeiten";
-  $("cProperty").value=c.propertyId||"";
-  $("cName").value=c.name||""; $("cMeter").value=c.meterId||""; $("cEmail").value=c.email||"";
-  $("cStreet").value=c.street||""; $("cHouse").value=c.house||""; $("cPostal").value=c.postal||""; $("cCity").value=c.city||"";
-  $("customerError").textContent=""; openModal("customerModal");
-});
 document.addEventListener("click",async e=>{
   const pay=e.target.closest("[data-payment-toggle]");
   if(pay){
@@ -954,20 +723,10 @@ function setEaseeQuarterDefaults(){
   if(!$("easeeApiFrom").value) $("easeeApiFrom").value=iso(start);
   if(!$("easeeApiTo").value) $("easeeApiTo").value=iso(end);
 }
-async function ensureEaseeSiteId(){
-  let siteId=String($("easeeSiteId").value||"").trim();
-  if(siteId) return siteId;
-  const sites=await easeeApiRequest("/api/easee-sites");
-  const first=(sites.sites||[])[0];
-  siteId=String(first?.siteId||first?.id||"");
-  if(siteId) $("easeeSiteId").value=siteId;
-  return siteId;
-}
 async function loadEaseeConnection(){
   const data=await easeeApiRequest("/api/easee-connection");
   if(data.connected){$("easeeApiMessage").textContent="Easee-Konto ist sicher verbunden.";$("easeeApiMessage").className="small";}
   else {$("easeeApiMessage").textContent="Noch keine Easee-Verbindung eingerichtet.";$("easeeApiMessage").className="small muted";}
-  if(data.connected) ensureEaseeSiteId().catch(()=>{});
   return data;
 }
 $("easeeConnectBtn").onclick=async()=>{
@@ -1002,40 +761,6 @@ $("easeeDirectImportBtn").onclick=async()=>{
   }catch(e){$("easeeApiMessage").textContent=e.message;$("easeeApiMessage").className="small alert error";}
   finally{$("easeeDirectImportBtn").disabled=false;}
 };
-// ---- Easee live: lädt gerade ein Auto? ----
-let easeeLiveOff=false;
-const EASEE_MODES={1:"Kein Auto angeschlossen",2:"Auto angeschlossen · wartet auf Start",3:"Lädt",4:"Laden beendet",5:"Fehler",6:"Bereit zum Laden"};
-async function refreshEaseeLive(){
-  if(easeeLiveOff||!currentUser) return;
-  const card=$("easeeLiveCard"),body=$("easeeLiveBody");
-  try{
-    const siteId=await ensureEaseeSiteId();
-    if(!siteId){card.hidden=true;return;}
-    const d=await easeeApiRequest("/api/easee-status?"+new URLSearchParams({siteId}));
-    const list=Array.isArray(d.chargers)?d.chargers:[];
-    card.hidden=false;
-    if(!list.length){body.innerHTML='<div class="empty" style="flex:1">Keine Ladestation gefunden.</div>';}
-    else body.innerHTML=list.map(c=>{
-      const mode=Number(c.chargerOpMode??c.opMode);
-      const online=c.isOnline!==false;
-      const kw=Number(c.totalPower??c.power??0), kwh=Number(c.sessionEnergy??0);
-      // Ladezustand oder positive Leistung hat Vorrang vor einem eventuell
-      // veralteten Offline-/Cloud-Flag.
-      const charging=mode===3||kw>0;
-      const label=charging?"Lädt":(!online?"Offline":(EASEE_MODES[mode]||"Unbekannt"));
-      const detail=charging?`${kw.toLocaleString("de-CH",{maximumFractionDigits:1})} kW · ${kwh.toLocaleString("de-CH",{maximumFractionDigits:2})} kWh in dieser Ladung`:(mode===4&&kwh>0?`${kwh.toLocaleString("de-CH",{maximumFractionDigits:2})} kWh geladen`:"");
-      return `<div class="el-item ${charging?"charging":(mode===5?"error":"")}"><span class="el-dot"></span><div><b>${esc(c.name||c.id||"Ladestation")} · ${esc(label)}</b>${detail?`<small>${esc(detail)}</small>`:""}</div></div>`;
-    }).join("");
-    $("easeeLiveStamp").textContent="Stand "+new Date().toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
-  }catch(e){
-    if(/404|not found|nicht gefunden/i.test(e.message)){easeeLiveOff=true;card.hidden=false;body.innerHTML='<div class="alert" style="flex:1;margin:0">Der Live-Status braucht noch die Route «/api/easee-status» im Cloudflare-Worker.</div>';}
-    else if(/verbunden|connect/i.test(e.message)){card.hidden=true;}
-    else {card.hidden=false;body.innerHTML=`<div class="alert error" style="flex:1;margin:0">${esc(e.message)}</div>`;}
-  }
-}
-setTimeout(refreshEaseeLive,2500);
-setInterval(()=>{if(!document.hidden&&$("panel-dashboard").classList.contains("active"))refreshEaseeLive();},30000);
-document.addEventListener("click",e=>{if(e.target.closest('.tab[data-tab="dashboard"]'))refreshEaseeLive();});
 setEaseeQuarterDefaults();
 let pendingEaseeImport=null;
 $("inspectEaseeBtn").onclick=async()=>{
@@ -1067,7 +792,7 @@ $("saveEaseeImportBtn").onclick=async()=>{try{if(!pendingEaseeImport)throw new E
 async function autoImportEaseeForPeriod(propertyId, period) {
   const connection = await loadEaseeConnection();
   if (!connection.connected) return { connected:false, imported:false };
-  const siteId = await ensureEaseeSiteId();
+  const siteId = String($("easeeSiteId").value || "").trim();
   if (!siteId) throw new Error("Keine Easee-Site gefunden. Bitte unter «Easee» einmal «Verbindung prüfen» ausführen.");
   const range = quarterDates(period);
   const from = range.from.slice(0,10), to = range.to.slice(0,10);
@@ -1081,13 +806,6 @@ async function autoImportEaseeForPeriod(propertyId, period) {
   await $("inspectEaseeBtn").onclick();
   if (!pendingEaseeImport) {
     const detail = $("easeeImportMessage").textContent || "Easee-Bericht konnte nicht geprüft werden.";
-    // Ein leerer Easee-Bericht bedeutet: In diesem Zeitraum gibt es keinen
-    // abrechenbaren Easee-Verbrauch. Smart-me-Rechnungen dürfen weiterlaufen.
-    if (/keine Easee-Key-Verbrauchsdaten gefunden|keine zugeordneten Easee-Keys/i.test(detail)) {
-      window.easeePendingApiFile = null;
-      pendingEaseeImport = null;
-      return { connected:true, imported:false, noUsage:true };
-    }
     throw new Error(detail + (detail.includes("zuordnen") ? " Bitte die neuen Keys zuordnen und die Rechnung danach erneut erstellen." : ""));
   }
   // Neue Keys dürfen nicht stillschweigend ausgelassen werden: zuerst einmalig zuordnen.
@@ -1098,11 +816,8 @@ async function autoImportEaseeForPeriod(propertyId, period) {
   // Nur Daten der aktuell ausgewählten Liegenschaft in diesem Rechnungslauf speichern.
   const selected = pendingEaseeImport.byProperty[propertyId];
   if (!selected || !selected.rows.length) {
-    // Diese Liegenschaft hat keine zugeordneten Easee-Keys. Andere
-    // Liegenschaften mit Easee bleiben davon unberührt.
     pendingEaseeImport = null;
-    window.easeePendingApiFile = null;
-    return { connected:true, imported:false, noUsage:true };
+    throw new Error("Für diese Liegenschaft wurden im Easee-Bericht keine zugeordneten Keys gefunden.");
   }
   const existing = await getDocs(query(collection(db,"easeeImports"),where("ownerUid","==",currentUser.uid),where("propertyId","==",propertyId),where("period","==",period)));
   for (const old of existing.docs) await deleteDoc(doc(db,"easeeImports",old.id));
@@ -1126,8 +841,10 @@ async function autoImportEaseeForPeriod(propertyId, period) {
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));
   document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="panel-"+b.dataset.tab));
+  if (b.dataset.tab === "dashboard") refreshEaseeLiveDashboard();
 });
 
+$("refreshEaseeLiveBtn").onclick=refreshEaseeLiveDashboard;
 $("refreshSolarDashboardBtn").onclick=async()=>{try{await loadSolarDashboard();}catch(e){$("solarDashMessage").className="alert error";$("solarDashMessage").textContent=e.message;}};
 $("solarDashPeriod").onchange=restoreSolarDashboard;
 $("saveSolarConnectionBtn").onclick=async()=>{try{await saveSolarConnection();}catch(e){$("solarConnectionMessage").textContent=e.message;}};
@@ -1141,7 +858,6 @@ async function loadTariff(propertyId) {
   $("gridRp").value=t.gridRp??0; $("solarRp").value=t.solarRp??0;
   $("reductionMode").value=t.reductionMode??"percent"; $("reductionValue").value=t.reductionValue??0;
   $("meterRent").value=t.meterRent??0; $("payDays").value=t.payDays??30;
-  $("easeeSolarRp").value=t.easeeSolarRp??""; $("easeeGridRp").value=t.easeeGridRp??""; $("easeeSolarPct").value=t.easeeSolarPct??"";
   for(const [id,key] of Object.entries(TARIFF_TEXT_FIELDS)) $(id).value=t[key]??"";
 }
 $("tariffProperty").onchange=async()=>{try{await loadTariff($("tariffProperty").value);}catch(e){say("tariffMessage",e.message,"error");}};
@@ -1150,9 +866,6 @@ $("saveTariffBtn").onclick=async()=>{
     const propertyId=$("tariffProperty").value;
     if(!propertyId) throw new Error("Bitte zuerst eine Liegenschaft auswählen.");
     const data={ownerUid:currentUser.uid,propertyId,gridRp:Number($("gridRp").value),solarRp:Number($("solarRp").value),reductionMode:$("reductionMode").value,reductionValue:Number($("reductionValue").value),meterRent:Number($("meterRent").value||0),payDays:Math.round(Number($("payDays").value||30)),updatedAt:serverTimestamp()};
-    const optNum=id=>{const v=String($(id).value).trim();return v===""?null:Number(v);};
-    data.easeeSolarRp=optNum("easeeSolarRp"); data.easeeGridRp=optNum("easeeGridRp"); data.easeeSolarPct=optNum("easeeSolarPct");
-    if([data.easeeSolarRp,data.easeeGridRp,data.easeeSolarPct].some(n=>n!==null&&(!Number.isFinite(n)||n<0))||(data.easeeSolarPct!==null&&data.easeeSolarPct>100)) throw new Error("Bitte gültige Easee-Werte eingeben (Anteil 0–100 %).");
     for(const [id,key] of Object.entries(TARIFF_TEXT_FIELDS)) data[key]=$(id).value.trim();
     if([data.gridRp,data.solarRp,data.reductionValue,data.meterRent,data.payDays].some(n=>!Number.isFinite(n)||n<0)) throw new Error("Bitte gültige, nicht negative Werte eingeben.");
     if(data.iban&&!validIban(data.iban)) throw new Error("Die IBAN ist ungültig (Schweizer/Liechtensteiner IBAN erwartet).");
@@ -1281,7 +994,7 @@ function buildInvoices(propertyId,period,rows,tariff,fig){
   const year=Number(period.slice(0,4)), q=Number(period.slice(-1)), m0=(q-1)*3;
   const periodStart=iso(new Date(Date.UTC(year,m0,1))), periodEnd=iso(new Date(Date.UTC(year,m0+3,0)));
   const today=new Date(), due=new Date(today.getTime()+(Number(tariff.payDays)||30)*86400000);
-  const existing=Math.max(0,...invoices.filter(x=>x.period===period).map(x=>Number(String(x.invoiceNo||"").split("-").pop())||0),invoices.filter(x=>x.period===period).length);
+  const existing=invoices.filter(x=>x.period===period).length;
   return rows.map((r,i)=>{
     const c=customers.find(x=>x.propertyId===propertyId&&String(x.meterId)===String(r.meterId))||{};
     // Smart-me- und Easee-Mengen getrennt führen, damit der Autoverbrauch
@@ -1292,12 +1005,10 @@ function buildInvoices(propertyId,period,rows,tariff,fig){
     const solarKwh=r2(smartmeKwh*rate), gridKwh=r2(smartmeKwh-solarKwh);
     // Vereinbarte Aufteilung des Autoverbrauchs: 15.77 von 41.80 kWh Solarstrom.
     // Auf weitere Easee-Verbrauchsmengen wird derselbe Anteil proportional angewendet.
-    const easeeSolarRate=(tariff.easeeSolarPct!=null&&Number.isFinite(Number(tariff.easeeSolarPct)))?Number(tariff.easeeSolarPct)/100:15.77/41.80;
-    const easeeSolarRp=(tariff.easeeSolarRp!=null&&Number.isFinite(Number(tariff.easeeSolarRp)))?Number(tariff.easeeSolarRp):solarRp;
-    const easeeGridRp=(tariff.easeeGridRp!=null&&Number.isFinite(Number(tariff.easeeGridRp)))?Number(tariff.easeeGridRp):gridRp;
+    const easeeSolarRate=15.77/41.80;
     const easeeSolarKwh=r2(easeeKwh*easeeSolarRate), easeeGridKwh=r2(easeeKwh-easeeSolarKwh);
     const easeeSolarPct=easeeKwh>0?easeeSolarKwh/easeeKwh*100:0;
-    const easeeSolarAmt=r2(easeeSolarKwh*easeeSolarRp/100), easeeGridAmt=r2(easeeGridKwh*easeeGridRp/100);
+    const easeeSolarAmt=r2(easeeSolarKwh*solarRp/100), easeeGridAmt=r2(easeeGridKwh*gridRp/100);
     const easeeAmt=r2(easeeSolarAmt+easeeGridAmt);
     const gridAmt=r2(gridKwh*gridRp/100), solarAmt=r2(solarKwh*solarRp/100), energy=r2(gridAmt+solarAmt+easeeAmt);
     const rv=Number(tariff.reductionValue||0);
@@ -1312,7 +1023,7 @@ function buildInvoices(propertyId,period,rows,tariff,fig){
       customer:{name:c.name||r.customerName||"",street:c.street||"",house:c.house||"",postal:c.postal||"",city:c.city||"",meterId:String(r.meterId||""),email:c.email||""},
       creditor:{name:tariff.creditorName||"",street:tariff.creditorStreet||"",house:tariff.creditorHouse||"",postal:tariff.creditorPostal||"",city:tariff.creditorCity||"",email:tariff.creditorEmail||"",phone:tariff.creditorPhone||""},
       iban:String(tariff.iban||"").replace(/\s/g,"").toUpperCase(),refType:refInfo.type,reference:refInfo.ref,referenceDisplay:refInfo.display,
-      kwh,smartmeKwh,easeeKwh,easeeSolarKwh,easeeGridKwh,easeeSolarPct,easeeSolarRp,easeeGridRp,easeeSolarAmt,easeeGridAmt,easeeAmt,solarKwh,gridKwh,gridRp,solarRp,gridAmt,solarAmt,reductionMode:tariff.reductionMode||"percent",reductionValue:rv,reduction,rent,total,
+      kwh,smartmeKwh,easeeKwh,easeeSolarKwh,easeeGridKwh,easeeSolarPct,easeeSolarAmt,easeeGridAmt,easeeAmt,solarKwh,gridKwh,gridRp,solarRp,gridAmt,solarAmt,reductionMode:tariff.reductionMode||"percent",reductionValue:rv,reduction,rent,total,
       benefit:r2(solarKwh*Math.max(0,gridRp-solarRp)/100),solarSharePct:smartmeKwh>0?solarKwh/smartmeKwh*100:0,cheaperPct:gridRp>0?Math.max(0,(gridRp-solarRp)/gridRp*100):0,
       plant:{production:r2(fig.production),consumption:r2(fig.consumption),selfUse:r2(fig.selfUse),autarky:fig.autarky,selfRate:fig.selfRate,months:fig.months}
     };
@@ -1341,11 +1052,10 @@ function qrSvg(text){
 }
 
 const INVOICE_CSS=`
-@page{size:A4;margin:0}
-*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+@page{size:A4;margin:0}*{box-sizing:border-box}
 body{margin:0;background:#e9eee9;font:8.4pt/1.3 "Segoe UI",Arial,Helvetica,sans-serif;color:#18342e}
 .page{position:relative;width:210mm;height:297mm;margin:8mm auto;background:#fff;overflow:hidden;box-shadow:0 4px 22px #0002}
-@media print{body{background:#fff}.page{margin:0;box-shadow:none;break-after:page}.page:last-child{break-after:auto}}
+@media print{body{background:#fff}.page{margin:0;box-shadow:none;break-after:page}}
 .body{padding:8mm 14mm 0;height:186mm}
 .top{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:3mm;border-bottom:1px solid #dce6df}
 .logo{display:flex;gap:3.5mm;align-items:center}
@@ -1401,20 +1111,6 @@ table.e td small{display:block;color:#64766f;font-size:7pt}
 .pay .a .h{font-size:8pt;line-height:11pt}.pay .a .v{font-size:10pt;line-height:11pt}
 .pay .r{position:absolute;left:56mm;top:5mm;width:87mm}.pay .r .h{font-size:8pt;line-height:11pt;margin-top:3mm}.pay .r .v{font-size:10pt;line-height:11pt}
 .pay h5{margin-bottom:0}
-.share-bar{height:2.6mm;background:#c9a765;border-radius:1.5mm;overflow:hidden;margin:1mm 0}.share-bar i{display:block;height:100%;background:#24715e}
-.diag-row{display:block}
-.compact .body{padding-top:6mm}
-.compact .top{padding-bottom:2mm}.compact .logo i{width:9mm;height:9mm}.compact .title h1{font-size:19pt}
-.compact .meta{margin:2mm 0}.compact .addr{margin-bottom:2mm}.compact .period{margin-bottom:2mm;padding:1.4mm 4mm}
-.compact table.e td{padding:.6mm 0}.compact table.e th{padding:1mm 0}
-.compact .diag-row{display:grid;grid-template-columns:1fr 1fr;gap:2.5mm;margin:2mm 0 1.5mm}
-.compact .diag-row>div:only-child{grid-column:1/-1}
-.compact .diag-row>div{margin:0!important;padding:1.8mm 2.5mm!important}
-.compact .consumption-share{margin:0}
-.compact h3{margin-bottom:1mm}
-.compact .plant{margin:1mm 0;gap:2mm}.compact .plant div{padding:1.4mm 2.2mm}.compact .plant b{font-size:10pt}
-.compact .use{padding:1mm 3mm;margin-top:1mm}.compact .mon{margin-top:.8mm;padding-top:.6mm}
-.compact .body{padding-top:5mm}.compact .meta{margin:1.5mm 0}.compact .addr{margin-bottom:1.5mm;gap:6mm}.compact .period{margin-bottom:1.5mm;padding:1mm 4mm}.compact table.e td{padding:.4mm 0}.compact .diag-row{margin:1.5mm 0 1mm}.compact h3[style]{margin-top:1.5mm!important}.compact .plant div{padding:1mm 2.2mm}.compact .plant small{font-size:5.8pt}.compact .use .l{margin:.6mm 0}
 `;
 const SUN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.4"/><path d="M12 2v3M12 19v3M4.93 4.93l2.12 2.12m9.9 9.9 2.12 2.12M2 12h3m14 0h3M4.93 19.07l2.12-2.12m9.9-9.9 2.12-2.12"/></svg>';
 const lines=o=>[[o.street,o.house].filter(Boolean).join(" "),[o.postal,o.city].filter(Boolean).join(" ")].filter(Boolean);
@@ -1431,7 +1127,7 @@ function invoicePage(inv){
   const debtor=hasDebtor?block(d.name,...dLines):"";
   const ref=inv.refType==="NON"?"":`<span class="h">Referenz</span><div class="v">${esc(inv.referenceDisplay)}</div>`;
   const amt=slipAmount(inv.total);
-  return `<section class="page compact"><div class="body">
+  return `<section class="page"><div class="body">
   <div class="top"><div class="logo"><i>${SUN}</i><div><b>${esc(c.name)}</b><small>${esc(cLines.join(" · "))}</small></div></div>
    <div class="title"><small>Stromabrechnung</small><h1>Rechnung</h1></div></div>
   <div class="meta"><div><small>Rechnungsnummer</small><b>${esc(inv.invoiceNo)}</b></div><div><small>Rechnungsdatum</small><b>${isoToCh(inv.date)}</b></div><div><small>Zahlbar bis</small><b>${isoToCh(inv.dueDate)}</b></div></div>
@@ -1442,11 +1138,11 @@ function invoicePage(inv){
   <table class="e"><thead><tr><th>Leistung</th><th>Menge</th><th>Preis je kWh</th><th>Betrag</th></tr></thead><tbody>
    <tr><td><b>Netzstrom</b><small>Smart-me-Bezug abzüglich Solarstromanteil</small></td><td>${num2(inv.gridKwh)} kWh</td><td>CHF ${(inv.gridRp/100).toFixed(4)}</td><td>${chf(inv.gridAmt)}</td></tr>
    <tr><td><b>Solarstrom</b><small>Geschätzter Anteil am Smart-me-Verbrauch</small></td><td>${num2(inv.solarKwh)} kWh</td><td>CHF ${(inv.solarRp/100).toFixed(4)}</td><td>${chf(inv.solarAmt)}</td></tr>
-   ${inv.easeeKwh>0?`<tr><td><b>Easee · Solarstrom</b><small>Solaranteil beim Laden</small></td><td>${num2(inv.easeeSolarKwh)} kWh</td><td>CHF ${((inv.easeeSolarRp??inv.solarRp)/100).toFixed(4)}</td><td>${chf(inv.easeeSolarAmt)}</td></tr><tr><td><b>Easee · Netzstrom</b><small>Netzanteil beim Laden</small></td><td>${num2(inv.easeeGridKwh)} kWh</td><td>CHF ${((inv.easeeGridRp??inv.gridRp)/100).toFixed(4)}</td><td>${chf(inv.easeeGridAmt)}</td></tr>`:""}
+   ${inv.easeeKwh>0?`<tr><td><b>Easee · Solarstrom</b><small>Solaranteil beim Laden</small></td><td>${num2(inv.easeeSolarKwh)} kWh</td><td>CHF ${(inv.solarRp/100).toFixed(4)}</td><td>${chf(inv.easeeSolarAmt)}</td></tr><tr><td><b>Easee · Netzstrom</b><small>Netzanteil beim Laden</small></td><td>${num2(inv.easeeGridKwh)} kWh</td><td>CHF ${(inv.gridRp/100).toFixed(4)}</td><td>${chf(inv.easeeGridAmt)}</td></tr>`:""}
    ${inv.reduction>0?`<tr><td>Reduktion${inv.reductionMode==="percent"?` (${num2(inv.reductionValue)} %)`:" (Pauschalabzug)"}</td><td></td><td></td><td>− ${chf(inv.reduction)}</td></tr>`:""}
    ${inv.rent>0?`<tr><td>Zählermiete</td><td></td><td></td><td>${chf(inv.rent)}</td></tr>`:""}
    <tr class="total"><td colspan="3">Zu bezahlen${inv.benefit>0?`<div class="good" style="font-weight:400;margin-top:.5mm">Vorteil durch Solarstrom: ${chf(inv.benefit)}</div>`:""}</td><td>${chf(inv.total)}</td></tr></tbody></table>
-  <div class="diag-row"><div class="consumption-share" style="display:block"><div class="share-title">Solarstrom</div><div class="share-legend" style="margin-bottom:1mm"><span>Anteil am Verbrauch · <b style="color:#24715e">Solar ${solarPct.toFixed(1)} %</b> · <b style="color:#80652f">Netz ${gridPct.toFixed(1)} %</b></span></div><div class="share-bar"><i style="width:${solarPct.toFixed(2)}%"></i></div><div class="share-saving">Solarstrom ${num2(inv.cheaperPct)} % günstiger als Netzstrom</div></div>${inv.easeeKwh>0?`<div class="easee-share" style="margin:3mm 0 2mm;padding:2.5mm 3mm;border:1px solid #d8e3de;border-radius:2mm;break-inside:avoid"><div style="font-size:8pt;font-weight:700;margin-bottom:1.5mm">Easee · Stromverbrauch des Elektroautos</div><div style="display:flex;justify-content:space-between;font-size:7pt;margin-bottom:1mm"><b style="color:#24715e">Solarstrom ${inv.easeeSolarPct.toFixed(1)} %</b><b style="color:#80652f">Netzstrom ${(100-inv.easeeSolarPct).toFixed(1)} %</b></div><div style="height:3mm;background:#c9a765;border-radius:2mm;overflow:hidden;display:flex"><i style="display:block;height:100%;width:${Math.max(0,Math.min(100,inv.easeeSolarPct)).toFixed(2)}%;background:#24715e"></i></div><div style="display:flex;justify-content:space-between;gap:3mm;font-size:7pt;margin-top:1.5mm;color:#43564f"><span>Solar: ${num2(inv.easeeSolarKwh)} kWh</span><span>Netz: ${num2(inv.easeeGridKwh)} kWh</span><b>Total: ${num2(inv.easeeKwh)} kWh</b></div></div>`:""}</div>
+  ${inv.easeeKwh>0?`<div class="easee-share" style="margin:3mm 0 2mm;padding:2.5mm 3mm;border:1px solid #d8e3de;border-radius:2mm;break-inside:avoid"><div style="font-size:8pt;font-weight:700;margin-bottom:1.5mm">Easee · Stromverbrauch des Elektroautos</div><div style="display:flex;justify-content:space-between;font-size:7pt;margin-bottom:1mm"><b style="color:#24715e">Solarstrom ${inv.easeeSolarPct.toFixed(1)} %</b><b style="color:#80652f">Netzstrom ${(100-inv.easeeSolarPct).toFixed(1)} %</b></div><div style="height:3mm;background:#c9a765;border-radius:2mm;overflow:hidden;display:flex"><i style="display:block;height:100%;width:${Math.max(0,Math.min(100,inv.easeeSolarPct)).toFixed(2)}%;background:#24715e"></i></div><div style="display:flex;justify-content:space-between;gap:3mm;font-size:7pt;margin-top:1.5mm;color:#43564f"><span>Solar: ${num2(inv.easeeSolarKwh)} kWh</span><span>Netz: ${num2(inv.easeeGridKwh)} kWh</span><b>Total: ${num2(inv.easeeKwh)} kWh</b></div></div>`:""}
   <h3 style="margin-top:3mm;display:flex;justify-content:space-between;align-items:baseline">Gesamte Solaranlage · ${esc(inv.periodLabel)}<span class="note" style="margin:0;font-weight:400">Anlagenwerte; oben: Anteil dieses Bezügers</span></h3>
   <div class="plant"><div class="p1"><small>Autarkiegrad der Anlage</small><b>${p.autarky.toFixed(2)} %</b><span>${num2(p.selfUse)} von ${num2(p.consumption)} kWh Gesamtverbrauch</span></div>
    <div class="p2"><small>Eigenverbrauchsanteil der Produktion</small><b>${p.selfRate.toFixed(2)} %</b><span>${num2(p.selfUse)} von ${num2(p.production)} kWh Solarproduktion</span></div>
@@ -1469,109 +1165,15 @@ function invoicePage(inv){
   </div></section>`;
 }
 function invoicesDocument(list){
-  return `<!doctype html><html lang="de-CH"><head><meta charset="utf-8"><title>Rechnungen</title><style>${INVOICE_CSS}
-/* Feinschliff: Rechnungsregister-Titel und Dashboard-Einstieg */
-#panel-invoices .card:has(#invoiceList) > h3 {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  margin:-18px -18px 18px;
-  padding:16px 18px;
-  color:#fff;
-  background:linear-gradient(115deg,#123f32 0%,#24715e 58%,#b58a42 100%);
-  border-radius:14px 14px 10px 10px;
-  letter-spacing:.2px;
-  box-shadow:0 5px 14px rgba(18,63,50,.16);
+  return `<!doctype html><html lang="de-CH"><head><meta charset="utf-8"><title>Rechnungen</title><style>${INVOICE_CSS}</style></head><body>${list.map(invoicePage).join("")}</body></html>`;
 }
-#panel-invoices .card:has(#invoiceList) > h3:before {
-  content:"▤";
-  display:inline-grid;
-  place-items:center;
-  width:32px;
-  height:32px;
-  border-radius:9px;
-  color:#123f32;
-  background:#f4d88c;
-  font-size:19px;
-}
-#panel-dashboard > .grid:first-child > .metric {
-  position:relative;
-  overflow:hidden;
-  border:1px solid rgba(36,113,94,.16);
-  box-shadow:0 5px 16px rgba(18,63,50,.08);
-}
-#panel-dashboard > .grid:first-child > .metric:nth-child(1) {
-  background:linear-gradient(135deg,#e7f3ed,#fff);
-  border-top:4px solid #24715e;
-}
-#panel-dashboard > .grid:first-child > .metric:nth-child(2) {
-  background:linear-gradient(135deg,#eef2fa,#fff);
-  border-top:4px solid #5276a8;
-}
-#panel-dashboard > .grid:first-child > .metric:nth-child(3) {
-  background:linear-gradient(135deg,#fbf2df,#fff);
-  border-top:4px solid #c49a4c;
-}
-#panel-dashboard > .grid:first-child > .metric b {
-  color:#173f34;
-}
-
-
-/* Dashboard: kompakte, farbige Kennzahlen-Übersicht */
-.dashboard-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 13px}
-.dashboard-heading h2{margin:0;color:#173f34;font-size:23px}
-.dashboard-heading p{margin:4px 0 0}
-.dashboard-live{font-size:11px;font-weight:700;letter-spacing:.3px;color:#21634f;background:#e7f3ed;border:1px solid #cce4d7;padding:7px 11px;border-radius:999px;white-space:nowrap}
-.dashboard-kpis{grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
-.dashboard-kpis .metric{min-height:112px;padding:15px 16px;border-radius:15px;display:flex;flex-direction:column;justify-content:space-between;gap:8px;box-shadow:0 5px 16px rgba(18,63,50,.07);border:1px solid transparent;transition:transform .18s,box-shadow .18s}
-.dashboard-kpis .metric:hover{transform:translateY(-2px);box-shadow:0 9px 20px rgba(18,63,50,.11)}
-.dashboard-kpis .metric span{font-size:12px;font-weight:700;color:#43554e}
-.dashboard-kpis .metric b{font-size:25px;line-height:1.15;color:#173f34;overflow-wrap:anywhere}
-.dashboard-kpis .metric small{font-size:10px;color:#68776f}
-.dashboard-kpis .kpi-green{background:linear-gradient(140deg,#e5f3eb,#fff);border-color:#cde5d6;border-top:4px solid #32845d}
-.dashboard-kpis .kpi-blue{background:linear-gradient(140deg,#e9f0fb,#fff);border-color:#d4e0f2;border-top:4px solid #5276a8}
-.dashboard-kpis .kpi-gold{background:linear-gradient(140deg,#fbf2df,#fff);border-color:#efe2c4;border-top:4px solid #c49a4c}
-.dashboard-kpis .kpi-purple{background:linear-gradient(140deg,#f0eafa,#fff);border-color:#e1d6f0;border-top:4px solid #8967b1}
-.dashboard-kpis .kpi-orange{background:linear-gradient(140deg,#fff0e3,#fff);border-color:#f3dcc8;border-top:4px solid #d88742}
-.dashboard-kpis .kpi-teal{background:linear-gradient(140deg,#e2f3f2,#fff);border-color:#cce7e4;border-top:4px solid #39958d}
-.dashboard-kpis .kpi-red{background:linear-gradient(140deg,#fbe9e8,#fff);border-color:#f0d2d0;border-top:4px solid #c85e58}
-@media(max-width:600px){.dashboard-heading{align-items:flex-start;flex-direction:column}.dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-kpis .metric{min-height:105px;padding:12px}.dashboard-kpis .metric b{font-size:21px}}
-
-</style></head><body>${list.map(invoicePage).join("")}</body></html>`;
-}
-let currentViewerList=[];
 function showInvoices(list,title){
-  currentViewerList=list;
   try{ $("invoiceFrame").srcdoc=invoicesDocument(list); }catch(e){ alert(e.message); return; }
   $("viewerTitle").textContent=title||"Rechnungen";
   $("invoiceViewer").classList.remove("hidden");
 }
 $("closeViewerBtn").onclick=()=>$("invoiceViewer").classList.add("hidden");
 $("printInvoicesBtn").onclick=()=>{const f=$("invoiceFrame").contentWindow;f.focus();f.print();};
-$("pdfInvoicesBtn").onclick=async()=>{
-  const btn=$("pdfInvoicesBtn"), label=btn.textContent;
-  try{
-    if(!window.html2canvas||!window.jspdf) throw new Error("PDF-Bibliotheken konnten nicht geladen werden. Bitte Seite neu laden.");
-    if(!currentViewerList.length) return;
-    btn.disabled=true;
-    const pdf=new window.jspdf.jsPDF({unit:"mm",format:"a4"});
-    for(let i=0;i<currentViewerList.length;i++){
-      btn.textContent=`PDF ${i+1} / ${currentViewerList.length} …`;
-      const fr=document.createElement("iframe");
-      fr.style.cssText="position:fixed;left:-10000px;top:0;width:900px;height:1250px;border:0";
-      document.body.appendChild(fr);
-      try{
-        await new Promise(res=>{fr.onload=res;fr.srcdoc=invoicesDocument([currentViewerList[i]]);});
-        try{await fr.contentDocument.fonts.ready;}catch(_){}
-        const canvas=await html2canvas(fr.contentDocument.querySelector(".page"),{scale:2,backgroundColor:"#ffffff",useCORS:true});
-        if(i>0) pdf.addPage("a4");
-        pdf.addImage(canvas.toDataURL("image/jpeg",0.92),"JPEG",0,0,210,297);
-      } finally { fr.remove(); }
-    }
-    pdf.save(($("viewerTitle").textContent||"Rechnungen").replace(/[^\w\-äöüÄÖÜ]+/g,"_")+".pdf");
-  }catch(err){alert("PDF konnte nicht erstellt werden: "+err.message);}
-  finally{btn.disabled=false;btn.textContent=label;}
-};
 
 /* ---- Rechnungsregister ---- */
 function invoiceDueDate(x){
@@ -1581,71 +1183,7 @@ function invoiceDueDate(x){
   return Number.isNaN(d.getTime())?null:d;
 }
 function invoicePaymentState(x){ return x.paymentStatus==="paid"?"paid":"open"; }
-let regYear="", regCustomer="", regStatus="", regProperty="", regSearch="", regSort="period";
-const regName=x=>x.customerName||x.data?.customer?.name||"Ohne Bezügerangabe";
-const regKey=x=>x.customerId||("n:"+regName(x));
-function regStatusOf(x){
-  if(invoicePaymentState(x)==="paid") return "paid";
-  const d=invoiceDueDate(x), t=new Date(); t.setHours(0,0,0,0);
-  return d&&d<t?"overdue":"open";
-}
-const regKeep=x=>{
-  const propertyName=properties.find(p=>p.id===x.propertyId)?.name||"";
-  const hay=[x.invoiceNo,x.period,regName(x),propertyName].join(" ").toLocaleLowerCase("de-CH");
-  return (!regYear||String(x.period||"").startsWith(regYear))&&
-    (!regCustomer||regKey(x)===regCustomer)&&
-    (!regStatus||regStatusOf(x)===regStatus)&&
-    (!regProperty||x.propertyId===regProperty)&&
-    (!regSearch||hay.includes(regSearch.toLocaleLowerCase("de-CH")));
-};
-function sortRegister(list){
-  const copy=[...list];
-  return copy.sort((a,b)=>{
-    if(regSort==="amount-desc") return Number(b.total||0)-Number(a.total||0);
-    if(regSort==="amount-asc") return Number(a.total||0)-Number(b.total||0);
-    if(regSort==="customer") return regName(a).localeCompare(regName(b),"de-CH");
-    if(regSort==="due") return (invoiceDueDate(a)?.getTime()||Infinity)-(invoiceDueDate(b)?.getTime()||Infinity);
-    return periodValue(b.period)-periodValue(a.period)||String(b.invoiceNo||"").localeCompare(String(a.invoiceNo||""));
-  });
-}
 function renderInvoiceRegister(){
-  const years=[...new Set(invoices.map(x=>String(x.period||"").slice(0,4)).filter(Boolean))].sort().reverse();
-  const custs=new Map(); invoices.forEach(x=>custs.set(regKey(x),regName(x)));
-  if(regYear&&!years.includes(regYear)) regYear="";
-  if(regCustomer&&!custs.has(regCustomer)) regCustomer="";
-  $("invoiceFilterYear").innerHTML='<option value="">Alle Jahre</option>'+years.map(y=>`<option value="${esc(y)}">${esc(y)}</option>`).join("");
-  $("invoiceFilterCustomer").innerHTML='<option value="">Alle Bezüger</option>'+[...custs.entries()].sort((a,b)=>a[1].localeCompare(b[1],"de-CH")).map(([k,n])=>`<option value="${esc(k)}">${esc(n)}</option>`).join("");
-  const propertySelect=$("invoiceFilterProperty");
-  const previousProperty=regProperty;
-  propertySelect.innerHTML='<option value="">Alle Liegenschaften</option>'+properties.slice().sort((a,b)=>a.name.localeCompare(b.name,"de-CH")).map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
-  if(previousProperty&&!properties.some(p=>p.id===previousProperty)) regProperty="";
-  $("invoiceFilterYear").value=regYear; $("invoiceFilterCustomer").value=regCustomer;
-  $("invoiceFilterStatus").value=regStatus; propertySelect.value=regProperty;
-  $("invoiceSearch").value=regSearch; $("invoiceSort").value=regSort;
-  const list=sortRegister(invoices.filter(regKeep));
-  const hint=$("invoiceRegisterHint");
-  if(hint) hint.textContent=`${list.length} von ${invoices.length} Rechnungen angezeigt · Suche, Filter und Sortierung werden sofort angewendet.`;
-  if(invoices.length&&!list.length&&!invoicesError){ $("invoiceList").innerHTML='<div class="empty">Keine Rechnungen für diese Filterauswahl. Passe die Suche oder Filter an.</div>'; return; }
-  renderInvoiceRegisterList(list);
-}
-$("invoiceFilterYear").onchange=()=>{regYear=$("invoiceFilterYear").value;renderInvoiceRegister();};
-$("invoiceFilterCustomer").onchange=()=>{regCustomer=$("invoiceFilterCustomer").value;renderInvoiceRegister();};
-$("invoiceFilterStatus").onchange=()=>{regStatus=$("invoiceFilterStatus").value;renderInvoiceRegister();};
-$("invoiceFilterProperty").onchange=()=>{regProperty=$("invoiceFilterProperty").value;renderInvoiceRegister();};
-$("invoiceSearch").oninput=()=>{regSearch=$("invoiceSearch").value.trim();renderInvoiceRegister();};
-$("invoiceSort").onchange=()=>{regSort=$("invoiceSort").value;renderInvoiceRegister();};
-$("invoiceFilterReset").onclick=()=>{regYear="";regCustomer="";regStatus="";regProperty="";regSearch="";regSort="period";renderInvoiceRegister();};
-$("invoiceCsvBtn").onclick=()=>{
-  const list=sortRegister(invoices.filter(regKeep));
-  if(!list.length){alert("Keine Rechnungen zum Exportieren.");return;}
-  const cell=v=>{let s=String(v??"");if(/^[=+@\\-]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';};
-  const label={paid:"Bezahlt",open:"Offen",overdue:"Überfällig"};
-  const rows=[["Rechnungsnummer","Quartal","Bezüger","Liegenschaft","Betrag CHF","Status","Fällig am"],...list.map(x=>{const d=invoiceDueDate(x);return [x.invoiceNo,x.period,regName(x),properties.find(p=>p.id===x.propertyId)?.name||"",Number(x.total||0).toFixed(2),label[regStatusOf(x)],d?d.toLocaleDateString("de-CH"):""];})];
-  const csv="\\uFEFF"+rows.map(r=>r.map(cell).join(";")).join("\\r\\n");
-  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
-  const a=document.createElement("a");a.href=url;a.download="Rechnungsregister.csv";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
-};
-function renderInvoiceRegisterList(invoices){
   const el=$("invoiceList");
   if(invoicesError){ el.innerHTML=`<div class="alert error">Rechnungsregister konnte nicht geladen werden: ${esc(invoicesError)}</div>`; return; }
   if(!invoices.length){ el.innerHTML='<div class="empty">Noch keine definitiven Rechnungen vorhanden.</div>'; return; }
@@ -1655,17 +1193,11 @@ function renderInvoiceRegisterList(invoices){
   const overdue=open.filter(x=>{const d=invoiceDueDate(x);return d&&d<today;});
   const sum=list=>list.reduce((n,x)=>n+Number(x.total||0),0);
   const overdueIds=new Set(overdue.map(x=>x.id));
-  const totalSum=sum(invoices), quote=totalSum>0?sum(paid)/totalSum*100:0;
-  const chartPeriods=[...new Set(invoices.map(x=>x.period))].sort((a,b)=>periodValue(a)-periodValue(b)).slice(-8);
-  const perStats=chartPeriods.map(per=>{const l=invoices.filter(x=>x.period===per);const p=sum(l.filter(x=>invoicePaymentState(x)==="paid"));const ov=sum(l.filter(x=>overdueIds.has(x.id)));return {per,paid:p,overdue:ov,open:sum(l)-p-ov,total:sum(l)};});
-  const maxTotal=Math.max(1,...perStats.map(s=>s.total));
-  const summary=`<div class="reg-metrics">
-    <div class="metric m1"><span>Total fakturiert</span><b>${chf(totalSum)}</b><small>${invoices.length} Rechnung(en)</small></div>
-    <div class="metric m2"><span>Offen</span><b>${chf(sum(open))}</b><small>${open.length} Rechnung(en)</small></div>
-    <div class="metric m3"><span>Bezahlt</span><b>${chf(sum(paid))}</b><small>${paid.length} Rechnung(en) · ${quote.toLocaleString("de-CH",{maximumFractionDigits:0})} % bezahlt</small></div>
-    <div class="metric m4"><span>Überfällig</span><b>${chf(sum(overdue))}</b><small>${overdue.length} Rechnung(en)</small></div>
-  </div>
-`;
+  const summary=`<div class="grid" style="margin:12px 0">
+    <div class="metric"><span>Offen</span><b>${chf(sum(open))}</b><small>${open.length} Rechnung(en)</small></div>
+    <div class="metric"><span>Bezahlt</span><b>${chf(sum(paid))}</b><small>${paid.length} Rechnung(en)</small></div>
+    <div class="metric"><span>Überfällig</span><b>${chf(sum(overdue))}</b><small>${overdue.length} Rechnung(en)</small></div>
+  </div>`;
   const overdueHtml=overdue.length?`<div class="card" style="margin:12px 0"><h3>Überfällige Rechnungen</h3><p class="small muted">Diese Rechnungen sind offen und ihr Zahlungsziel ist überschritten.</p><div class="table-wrap"><table><thead><tr><th>Rechnung</th><th>Bezüger</th><th>Fällig seit</th><th>Betrag</th><th></th></tr></thead><tbody>${overdue.map(x=>{const d=invoiceDueDate(x);return `<tr><td>${esc(x.invoiceNo)}</td><td>${esc(x.customerName||x.data?.customer?.name||"")}</td><td>${d.toLocaleDateString("de-CH")}</td><td><b>${chf(x.total)}</b></td><td><button class="btn alt" data-remind-invoice="${esc(x.id)}">Zahlungserinnerung</button></td></tr>`;}).join("")}</tbody></table></div></div>`:`<div class="alert ok" style="margin:12px 0">Keine überfälligen offenen Rechnungen.</div>`;
   const periods=[...new Set(invoices.map(x=>x.period))].sort((a,b)=>periodValue(b)-periodValue(a));
   el.innerHTML=summary+overdueHtml+periods.map(per=>{
@@ -1677,25 +1209,25 @@ function renderInvoiceRegisterList(invoices){
       byCustomer.get(name).push(x);
     });
     const customerSections=[...byCustomer.entries()].sort((a,b)=>a[0].localeCompare(b[0],"de-CH")).map(([customerName,customerInvoices])=>
-      `<div class="card" style="margin:12px 0"><h3>${esc(customerName)}</h3><div class="table-wrap"><table><thead><tr><th>Nr.</th><th>Liegenschaft</th><th>Betrag</th><th>Zahlungsstatus</th><th>Fällig</th><th>Aktionen</th></tr></thead><tbody>${sortRegister(customerInvoices).map(x=>{
+      `<div class="card" style="margin:12px 0"><h3>${esc(customerName)}</h3><div class="table-wrap"><table><thead><tr><th>Nr.</th><th>Liegenschaft</th><th>Betrag</th><th>Zahlungsstatus</th><th>Fällig</th><th>Aktionen</th></tr></thead><tbody>${customerInvoices.map(x=>{
         const isPaid=invoicePaymentState(x)==="paid", due=invoiceDueDate(x), late=!isPaid&&due&&due<today;
         const dueText=due?due.toLocaleDateString("de-CH"):"–";
-        return `<tr${late?' class="late-row"':''}><td><b>${esc(x.invoiceNo)}</b></td><td>${esc(properties.find(p=>p.id===x.propertyId)?.name||"")}</td><td>${chf(x.total)}</td><td><span class="pill ${isPaid?"paid":late?"late":"open"}">${isPaid?"Bezahlt":late?"Überfällig":"Offen"}</span></td><td>${dueText}</td><td style="white-space:nowrap"><button class="btn alt" data-payment-toggle="${esc(x.id)}">${isPaid?"Wieder öffnen":"Als bezahlt markieren"}</button> <button class="btn alt" data-open-invoice="${esc(x.id)}">Öffnen</button> <button class="btn alt" data-mail-invoice="${esc(x.id)}">E-Mail</button> <button class="btn danger" data-del-invoice="${esc(x.id)}">Löschen</button></td></tr>`;
+        return `<tr><td><b>${esc(x.invoiceNo)}</b></td><td>${esc(properties.find(p=>p.id===x.propertyId)?.name||"")}</td><td>${chf(x.total)}</td><td><b style="color:${isPaid?"#18794e":late?"#b45309":"#8a5a00"}">${isPaid?"Bezahlt":"Offen"}${late?" · überfällig":""}</b></td><td>${dueText}</td><td style="white-space:nowrap"><button class="btn alt" data-payment-toggle="${esc(x.id)}">${isPaid?"Wieder öffnen":"Als bezahlt markieren"}</button> <button class="btn alt" data-open-invoice="${esc(x.id)}">Öffnen</button> <button class="btn alt" data-mail-invoice="${esc(x.id)}">E-Mail</button> <button class="btn danger" data-del-invoice="${esc(x.id)}">Löschen</button></td></tr>`;
       }).join("")}</tbody></table></div></div>`
     ).join("");
-    return `<div class="sec-title">${esc(per)}</div>${customerSections}<div class="toolbar"><button class="btn alt" data-open-period="${esc(per)}">Alle ${list.length} Rechnungen ${esc(per)} drucken</button><button class="btn danger" data-del-period="${esc(per)}">${regCustomer?"Angezeigte Rechnungen":"Quartal"} ${esc(per)} löschen</button></div>`;
+    return `<div class="sec-title">${esc(per)}</div>${customerSections}<div class="toolbar"><button class="btn alt" data-open-period="${esc(per)}">Alle ${list.length} Rechnungen ${esc(per)} drucken</button><button class="btn danger" data-del-period="${esc(per)}">Quartal ${esc(per)} löschen</button></div>`;
   }).join("");
 }
 document.addEventListener("click",async e=>{
   const o=e.target.closest("[data-open-invoice]");
   if(o){const x=invoices.find(i=>i.id===o.dataset.openInvoice);if(x?.data)showInvoices([x.data],"Rechnung "+x.invoiceNo);return;}
   const pr=e.target.closest("[data-open-period]");
-  if(pr){const list=invoices.filter(i=>i.period===pr.dataset.openPeriod&&i.data&&regKeep(i)).sort((a,b)=>String(a.invoiceNo).localeCompare(String(b.invoiceNo)));if(list.length)showInvoices(list.map(i=>i.data),"Rechnungen "+pr.dataset.openPeriod);return;}
+  if(pr){const list=invoices.filter(i=>i.period===pr.dataset.openPeriod&&i.data).sort((a,b)=>String(a.invoiceNo).localeCompare(String(b.invoiceNo)));if(list.length)showInvoices(list.map(i=>i.data),"Rechnungen "+pr.dataset.openPeriod);return;}
   const em=e.target.closest("[data-mail-invoice]");
   if(em){const x=invoices.find(i=>i.id===em.dataset.mailInvoice);if(x?.data)mailInvoice(x.data);return;}
   const dper=e.target.closest("[data-del-period]");
   if(dper){
-    const list=invoices.filter(i=>i.period===dper.dataset.delPeriod&&regKeep(i)); if(!list.length) return;
+    const list=invoices.filter(i=>i.period===dper.dataset.delPeriod); if(!list.length) return;
     if(!confirm("Alle "+list.length+" Rechnungen von "+dper.dataset.delPeriod+" wirklich aus dem Register löschen?")) return;
     try{for(const x of list) await deleteDoc(doc(db,"invoices",x.id));await loadAll();}catch(err){alert(err.message);}
     return;
@@ -1796,25 +1328,15 @@ $("createInvoiceBtn").onclick=async()=>{
   try {
     const propertyId=$("invoiceProperty").value, period=$("invoicePeriod").value;
     if(!propertyId||!period) throw new Error("Für diese Liegenschaft wurden noch keine Messdaten importiert.");
-    let smartmeNote="";
-    if(smartmeConnected){
-      msg("Smart-me-Quartalswerte werden abgerufen …");
-      try{
-        const sm=await autoImportSmartmeForPeriod(propertyId,period,$("invoiceCustomer").value);
-        if(sm.skipped) smartmeNote=sm.skipped+" ";
-        else if(sm.imported) smartmeNote=`Smart-me API: ${sm.imported} Zähler automatisch abgerufen. `+(sm.problems.length?"Achtung: "+sm.problems.join("; ")+". ":"")+(sm.diffs.length?"Abweichung zu bisherigen Importwerten: "+sm.diffs.join("; ")+". ":"")+(sm.notes?.length?"Hinweis: "+sm.notes.join("; ")+". ":"");
-        else if(sm.problems?.length) smartmeNote="Achtung: "+sm.problems.join("; ")+". ";
-      }catch(e){ throw new Error("Smart-me-Abruf fehlgeschlagen: "+e.message); }
-    }
-    msg("Easee-Verbrauch wird geprüft …");
+    msg("Easee-Verbrauch wird automatisch aktualisiert …");
     let easeeAutoResult={connected:false,imported:false};
     try { easeeAutoResult = await autoImportEaseeForPeriod(propertyId,period); }
-    catch(e) { throw new Error("Easee-Import fehlgeschlagen: " + e.message); }
+    catch(e) { throw new Error("Automatischer Easee-Import fehlgeschlagen: " + e.message); }
     const [snap,easeeSnap]=await Promise.all([
       getDocs(query(collection(db,"imports"),where("ownerUid","==",currentUser.uid),where("propertyId","==",propertyId),where("period","==",period))),
       getDocs(query(collection(db,"easeeImports"),where("ownerUid","==",currentUser.uid),where("propertyId","==",propertyId),where("period","==",period)))
     ]);
-    if(snap.empty&&easeeSnap.empty) throw new Error("Keine Messdaten für dieses Quartal gefunden."+(smartmeConnected?"":" Die Smart-me-Verbindung ist nicht aktiv – bitte im Tab «Smart-me» prüfen oder neu speichern."));
+    if(snap.empty&&easeeSnap.empty) throw new Error("Keine Messdaten für dieses Quartal gefunden.");
     const tariffSnap=await getDoc(doc(db,"tariffs",propertyId));
     if(!tariffSnap.exists()) throw new Error("Bitte zuerst die Tarife speichern.");
     const tariff=tariffSnap.data();
@@ -1833,13 +1355,7 @@ $("createInvoiceBtn").onclick=async()=>{
         combined.set(id,target);
       }
     }
-    const selectedCustomerId=$("invoiceCustomer").value;
-    const selectedCustomer=selectedCustomerId?customers.find(c=>c.id===selectedCustomerId):null;
-    let invoiceRows=[...combined.values()];
-    if(selectedCustomer){
-      invoiceRows=invoiceRows.filter(r=>meterKey(r.meterId)===meterKey(selectedCustomer.meterId));
-      if(!invoiceRows.length) throw new Error("Für "+selectedCustomer.name+" (Zähler "+selectedCustomer.meterId+") liegen im Quartal "+period+" keine Messdaten vor.");
-    }
+    const invoiceRows=[...combined.values()];
     const missing=invoiceRows.filter(row=>!customers.some(c=>c.propertyId===propertyId&&String(c.meterId)===String(row.meterId)));
     if(missing.length) throw new Error("Für Zähler "+missing[0].meterId+" wurde kein Bezüger gefunden.");
     msg("Solar-Manager-Daten werden abgerufen …");
@@ -1851,7 +1367,7 @@ $("createInvoiceBtn").onclick=async()=>{
     const dev=Math.abs(totalSmartme-fig.consumption)/fig.consumption*100;
     draftInvoices=list; draftMeta={propertyId,period};
     const devCombined=Math.abs(totalCombined-fig.consumption)/fig.consumption*100;
-    msg(`${list.length} Rechnung(en) für ${period} berechnet. Smart-me ${fmtKwh(totalSmartme)} + Easee ${fmtKwh(totalEasee)} = ${fmtKwh(totalCombined)}. ${easeeAutoResult.imported?"Easee wurde automatisch aktualisiert. ":(easeeAutoResult.noUsage?"Kein Easee-Verbrauch für diese Liegenschaft/Periode – Easee übersprungen. ":(easeeAutoResult.connected?"Kein neuer Easee-Import (bestehende Daten werden verwendet). ":"Keine Easee-Verbindung – Easee übersprungen. "))}${smartmeNote}Solar-Manager-Verbrauch ${fmtKwh(fig.consumption)}.`+(devCombined>5?` Achtung: Die Summen weichen um ${fmtPct(devCombined)} ab – bitte vor dem Versand prüfen.`:""),devCombined>5?"":"ok");
+    msg(`${list.length} Rechnung(en) für ${period} berechnet. Smart-me ${fmtKwh(totalSmartme)} + Easee ${fmtKwh(totalEasee)} = ${fmtKwh(totalCombined)}. ${easeeAutoResult.imported?"Easee wurde automatisch aktualisiert. ":"Kein neuer Easee-Import (bestehende Daten werden verwendet). "}Solar-Manager-Verbrauch ${fmtKwh(fig.consumption)}.`+(devCombined>5?` Achtung: Die Summen weichen um ${fmtPct(devCombined)} ab – bitte vor dem Versand prüfen.`:""),devCombined>5?"":"ok");
     const sum=list.reduce((s,x)=>s+x.total,0);
     // Zusätzlicher Abrechnungscheck: Hinweise anzeigen, ohne bestehende Berechnungen zu verändern.
     const audit=list.map(inv=>{
@@ -1878,8 +1394,7 @@ $("createInvoiceBtn").onclick=async()=>{
     $("draftViewBtn").onclick=()=>showInvoices(draftInvoices,"Rechnungen "+period+" (Entwurf)");
     $("draftSaveBtn").onclick=async()=>{
       try{
-        const dup=draftInvoices.filter(inv=>invoices.some(x=>x.propertyId===draftMeta.propertyId&&x.period===draftMeta.period&&(x.customerId?x.customerId===inv.customerId:x.invoiceNo===inv.invoiceNo)));
-        if(dup.length) throw new Error("Für "+dup.map(d=>d.customer.name).join(", ")+" ist in diesem Quartal bereits eine Rechnung gespeichert. Bitte diese zuerst im Register löschen.");
+        if(invoices.some(x=>x.propertyId===draftMeta.propertyId&&x.period===draftMeta.period)) throw new Error("Für dieses Quartal sind bereits Rechnungen gespeichert. Bitte diese zuerst im Register löschen.");
         for(const inv of draftInvoices) await addDoc(collection(db,"invoices"),{ownerUid:currentUser.uid,propertyId:draftMeta.propertyId,period:draftMeta.period,invoiceNo:inv.invoiceNo,customerId:inv.customerId,customerName:inv.customer.name,total:inv.total,data:inv,status:"final",createdAt:serverTimestamp()});
         msg(draftInvoices.length+" Rechnung(en) im Register gespeichert.","ok");
         $("draftSaveBtn").disabled=true; await loadAll();
