@@ -222,7 +222,15 @@ tfoot th{color:#24715e}
 #invoiceList .regbar{width:100%!important}
 @media(max-width:1100px){.reg-toolbar{grid-template-columns:repeat(3,minmax(0,1fr))}.reg-search{grid-column:span 2}}
 @media(max-width:650px){.reg-toolbar{grid-template-columns:1fr 1fr}.reg-search{grid-column:1/-1}.reg-actions{grid-column:1/-1}.reg-actions .btn{flex:1}}
-\n</style>
+\n.easee-live{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.easee-live .el-item{display:flex;align-items:center;gap:12px;flex:1;min-width:230px;border:1px solid var(--line);border-radius:13px;padding:13px 16px;background:#f9fbf9}
+.easee-live .el-dot{width:14px;height:14px;border-radius:50%;background:#b8c2bd;flex:none}
+.easee-live .el-item.charging{background:#eaf5ef;border-color:#cfe2d6}
+.easee-live .el-item.charging .el-dot{background:#24715e;animation:elpulse 1.4s infinite}
+.easee-live .el-item.error .el-dot{background:#b3392b}
+.easee-live .el-item b{display:block;font-size:14px}.easee-live .el-item small{color:var(--muted);font-size:11.5px}
+@keyframes elpulse{0%{box-shadow:0 0 0 0 #24715e66}70%{box-shadow:0 0 0 9px #24715e00}100%{box-shadow:0 0 0 0 #24715e00}}
+</style>
 </head>
 <body>
 <div class="topbar"><div class="container"><span><strong>SolarAbrechnung.ch</strong> · Solarstromabrechnung einfach gemacht</span><span>Für Eigentümer · Verwaltungen · Solarteure</span></div></div>
@@ -273,6 +281,10 @@ tfoot th{color:#24715e}
       <div class="metric kpi-orange"><span>Offene Beträge</span><b id="mOpenAmount">CHF 0.00</b><small id="mOpenCount">0 offene Rechnungen</small></div>
       <div class="metric kpi-teal"><span>Bezahlt</span><b id="mPaidAmount">CHF 0.00</b><small id="mPaidCount">0 bezahlte Rechnungen</small></div>
       <div class="metric kpi-red"><span>Überfällig</span><b id="mOverdueCount">0</b><small>Offene Rechnungen nach Fälligkeit</small></div>
+    </div>
+    <div class="card" id="easeeLiveCard" style="margin-top:15px" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h3 style="margin:0">Elektroauto laden · Easee live</h3><span class="small muted" id="easeeLiveStamp"></span></div>
+      <div id="easeeLiveBody" class="easee-live" style="margin-top:12px"></div>
     </div>
     <div class="card" style="margin-top:15px">
       <h3>Solar-Dashboard</h3><p class="muted small">Solarstromanteil, finanzielle Ersparnis und Kennzahlen der gesamten Anlage.</p>
@@ -990,6 +1002,38 @@ $("easeeDirectImportBtn").onclick=async()=>{
   }catch(e){$("easeeApiMessage").textContent=e.message;$("easeeApiMessage").className="small alert error";}
   finally{$("easeeDirectImportBtn").disabled=false;}
 };
+// ---- Easee live: lädt gerade ein Auto? ----
+let easeeLiveOff=false;
+const EASEE_MODES={1:"Kein Auto angeschlossen",2:"Auto angeschlossen · wartet auf Start",3:"Lädt",4:"Laden beendet",5:"Fehler",6:"Bereit zum Laden"};
+async function refreshEaseeLive(){
+  if(easeeLiveOff||!currentUser) return;
+  const card=$("easeeLiveCard"),body=$("easeeLiveBody");
+  try{
+    const siteId=await ensureEaseeSiteId();
+    if(!siteId){card.hidden=true;return;}
+    const d=await easeeApiRequest("/api/easee-status?"+new URLSearchParams({siteId}));
+    const list=Array.isArray(d.chargers)?d.chargers:[];
+    card.hidden=false;
+    if(!list.length){body.innerHTML='<div class="empty" style="flex:1">Keine Ladestation gefunden.</div>';}
+    else body.innerHTML=list.map(c=>{
+      const mode=Number(c.chargerOpMode??c.opMode);
+      const online=c.isOnline!==false;
+      const charging=online&&mode===3;
+      const kw=Number(c.totalPower??c.power??0), kwh=Number(c.sessionEnergy??0);
+      const label=!online?"Offline":(EASEE_MODES[mode]||"Unbekannt");
+      const detail=charging?`${kw.toLocaleString("de-CH",{maximumFractionDigits:1})} kW · ${kwh.toLocaleString("de-CH",{maximumFractionDigits:2})} kWh in dieser Ladung`:(mode===4&&kwh>0?`${kwh.toLocaleString("de-CH",{maximumFractionDigits:2})} kWh geladen`:"");
+      return `<div class="el-item ${charging?"charging":(mode===5?"error":"")}"><span class="el-dot"></span><div><b>${esc(c.name||c.id||"Ladestation")} · ${esc(label)}</b>${detail?`<small>${esc(detail)}</small>`:""}</div></div>`;
+    }).join("");
+    $("easeeLiveStamp").textContent="Stand "+new Date().toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  }catch(e){
+    if(/404|not found|nicht gefunden/i.test(e.message)){easeeLiveOff=true;card.hidden=false;body.innerHTML='<div class="alert" style="flex:1;margin:0">Der Live-Status braucht noch die Route «/api/easee-status» im Cloudflare-Worker.</div>';}
+    else if(/verbunden|connect/i.test(e.message)){card.hidden=true;}
+    else {card.hidden=false;body.innerHTML=`<div class="alert error" style="flex:1;margin:0">${esc(e.message)}</div>`;}
+  }
+}
+setTimeout(refreshEaseeLive,2500);
+setInterval(()=>{if(!document.hidden&&$("panel-dashboard").classList.contains("active"))refreshEaseeLive();},30000);
+document.addEventListener("click",e=>{if(e.target.closest('.tab[data-tab="dashboard"]'))refreshEaseeLive();});
 setEaseeQuarterDefaults();
 let pendingEaseeImport=null;
 $("inspectEaseeBtn").onclick=async()=>{
