@@ -161,6 +161,12 @@ footer.site a.fl:hover{color:#e8d6ad}
 .alert.ok{background:#eaf5ef;border-left:4px solid #24715e}
 .alert{border-left:4px solid #c9a765}.alert.error{border-left-color:#a33c2c}
 tfoot th{color:#24715e}
+
+/* Easee-SOC prominent and full-width at the top of the dashboard */
+#panel-dashboard>#easeeLiveCard{width:100%;box-sizing:border-box;margin-top:0!important;margin-bottom:18px}
+#easeeLiveList{display:grid;grid-template-columns:minmax(0,1fr);width:100%;gap:14px}
+#easeeLiveList>.metric{width:100%;box-sizing:border-box}
+
 </style>
 </head>
 <body>
@@ -200,23 +206,6 @@ tfoot th{color:#24715e}
     <button class="tab active" data-tab="dashboard">Dashboard</button><button class="tab" data-tab="properties">Liegenschaften</button><button class="tab" data-tab="customers">Bezüger & Zähler</button><button class="tab" data-tab="import">Smart-me-Import</button><button class="tab" data-tab="easee">Easee-Import</button><button class="tab" data-tab="tariffs">Tarife</button><button class="tab" data-tab="invoices">Rechnungsregister</button><button class="tab" data-tab="solar">Solar-Manager</button>
   </nav>
   <section class="panel active" id="panel-dashboard">
-    <div class="grid"><div class="metric"><span>Liegenschaften</span><b id="mProperties">0</b></div><div class="metric"><span>Bezüger / Zähler</span><b id="mCustomers">0</b></div><div class="metric"><span>Importierte Quartale</span><b id="mImports">0</b></div></div>
-    <div class="card" style="margin-top:15px">
-      <h3>Solar-Dashboard</h3><p class="muted small">Solarstromanteil, finanzielle Ersparnis und Kennzahlen der gesamten Anlage.</p>
-      <div class="solar-toolbar">
-        <div class="field"><label for="solarDashProperty">Liegenschaft</label><select id="solarDashProperty"></select></div>
-        <div class="field"><label for="solarDashPeriod">Abrechnungszeitraum</label><select id="solarDashPeriod"></select></div>
-        <button class="btn" id="refreshSolarDashboardBtn">Solarwerte laden</button>
-      </div>
-      <div id="solarDashMessage" class="alert">Wähle eine Liegenschaft und einen importierten Zeitraum.</div>
-      <div class="solar-metrics">
-        <div class="solar-metric"><span>Solarproduktion</span><b id="sdProduction">–</b><small>kWh im Zeitraum</small></div>
-        <div class="solar-metric"><span>Solarstrom selbst genutzt</span><b id="sdSelfUse">–</b><small>kWh Eigenverbrauch</small></div>
-        <div class="solar-metric"><span>Autarkiegrad</span><b id="sdAutarky">–</b><small>Anteil des Verbrauchs aus Solar</small></div>
-        <div class="solar-metric"><span>Eigenverbrauchsquote</span><b id="sdSelfRate">–</b><small>Anteil der Produktion selbst genutzt</small></div>
-      </div>
-      <div class="card" style="margin-top:14px;box-shadow:none"><h3>Solarstrom und Ersparnis pro Bezüger</h3><div id="solarCustomerEstimate" class="empty">Noch keine Solarwerte geladen.</div><div class="solar-note">Schätzung: Da die Smart-me-Zähler nur den Gesamtverbrauch messen, wird der Solarstrom proportional zum Verbrauch auf die Bezüger verteilt. Die individuelle Aufteilung ist nicht gemessen. Die Ersparnis wird aus der Differenz zwischen Netzstrom- und Solarstromtarif berechnet.</div></div>
-    </div>
     <div class="card" id="easeeLiveCard" style="margin-top:15px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
         <div><h3>Easee · Aktuelle Ladevorgänge</h3><p class="muted small">Live-Status deiner verbundenen Ladestationen.</p></div><button class="btn alt" id="refreshEaseeLiveBtn" type="button">Jetzt aktualisieren</button>
@@ -233,6 +222,24 @@ tfoot th{color:#24715e}
         <div id="easeeTodayMessage" class="small muted" style="margin-top:9px">Tageswerte werden geladen …</div>
       </div>
       <div id="easeeLiveUpdated" class="small muted" style="margin-top:9px"></div>
+    </div>
+
+    <div class="grid"><div class="metric"><span>Liegenschaften</span><b id="mProperties">0</b></div><div class="metric"><span>Bezüger / Zähler</span><b id="mCustomers">0</b></div><div class="metric"><span>Importierte Quartale</span><b id="mImports">0</b></div></div>
+    <div class="card" style="margin-top:15px">
+      <h3>Solar-Dashboard</h3><p class="muted small">Solarstromanteil, finanzielle Ersparnis und Kennzahlen der gesamten Anlage.</p>
+      <div class="solar-toolbar">
+        <div class="field"><label for="solarDashProperty">Liegenschaft</label><select id="solarDashProperty"></select></div>
+        <div class="field"><label for="solarDashPeriod">Abrechnungszeitraum</label><select id="solarDashPeriod"></select></div>
+        <button class="btn" id="refreshSolarDashboardBtn">Solarwerte laden</button>
+      </div>
+      <div id="solarDashMessage" class="alert">Wähle eine Liegenschaft und einen importierten Zeitraum.</div>
+      <div class="solar-metrics">
+        <div class="solar-metric"><span>Solarproduktion</span><b id="sdProduction">–</b><small>kWh im Zeitraum</small></div>
+        <div class="solar-metric"><span>Solarstrom selbst genutzt</span><b id="sdSelfUse">–</b><small>kWh Eigenverbrauch</small></div>
+        <div class="solar-metric"><span>Autarkiegrad</span><b id="sdAutarky">–</b><small>Anteil des Verbrauchs aus Solar</small></div>
+        <div class="solar-metric"><span>Eigenverbrauchsquote</span><b id="sdSelfRate">–</b><small>Anteil der Produktion selbst genutzt</small></div>
+      </div>
+      <div class="card" style="margin-top:14px;box-shadow:none"><h3>Solarstrom und Ersparnis pro Bezüger</h3><div id="solarCustomerEstimate" class="empty">Noch keine Solarwerte geladen.</div><div class="solar-note">Schätzung: Da die Smart-me-Zähler nur den Gesamtverbrauch messen, wird der Solarstrom proportional zum Verbrauch auf die Bezüger verteilt. Die individuelle Aufteilung ist nicht gemessen. Die Ersparnis wird aus der Differenz zwischen Netzstrom- und Solarstromtarif berechnet.</div></div>
     </div>
     <div class="card" id="welcomeCard" style="margin-top:15px"><h3>Willkommen bei SolarAbrechnung</h3><p class="muted small">Lege zuerst eine Liegenschaft und danach die zugehörigen Bezüger mit ihren Smart-me-Zählernummern an. Anschliessend kannst du die Excel-Exporte importieren.</p><div id="setupHint" class="alert">Noch keine Liegenschaft vorhanden. Beginne mit «Liegenschaft hinzufügen».</div></div>
     
