@@ -454,7 +454,23 @@ async function refreshEaseeToday(chargers) {
         return sum+(key&&Number.isFinite(kwh)&&kwh>0?kwh:0);
       },0);
     }
-    if(!Number.isFinite(total)||total<=0) throw new Error("Easee meldet für heute keinen auswertbaren Energieverbrauch. Bitte prüfen, ob der Tagesbericht bereits Ladevorgänge enthält.");
+    let usedLiveSessionFallback = false;
+    if(!Number.isFinite(total)||total<=0) {
+      // Easee exportiert laufende Ladevorgänge teils erst nach deren Abschluss.
+      // Wenn der Tagesbericht noch leer ist, wenigstens die aktuell laufenden
+      // Sitzungen aus dem Live-Status anzeigen (vorläufiger Tageswert).
+      const liveSessionKwh = (Array.isArray(chargers) ? chargers : []).reduce((sum, ch) => {
+        const power = Number(ch?.totalPower || 0);
+        const energy = Number(ch?.sessionEnergy || 0);
+        return sum + (power > 0.05 && Number.isFinite(energy) && energy > 0 ? energy : 0);
+      }, 0);
+      if (liveSessionKwh > 0) {
+        total = liveSessionKwh;
+        usedLiveSessionFallback = true;
+      } else {
+        throw new Error("Easee hat für heute noch keine abgeschlossenen Ladevorgänge gemeldet und es läuft aktuell keine Ladung mit auslesbarem Verbrauch.");
+      }
+    }
 
     let solarSnapshot=easeeTodaySolarCache;
     if(!solarSnapshot||solarSnapshot.date!==range.date||Date.now()-solarSnapshot.savedAt>5*60*1000) {
@@ -472,7 +488,7 @@ async function refreshEaseeToday(chargers) {
     $("easeeTodayGrid").textContent=fmtKwh(grid);
     $("easeeTodaySolarPct").textContent=`${fmtPct(solarRate*100)} · geschätzt`;
     $("easeeTodayGridPct").textContent=`${fmtPct((1-solarRate)*100)} · geschätzt`;
-    info.textContent=`Stand ${new Date().toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"})}. Solar-/Netzanteil wird anhand des heutigen Eigenverbrauchsanteils der Gesamtanlage näherungsweise auf den Easee-Ladeverbrauch verteilt.`;
+    info.textContent=`Stand ${new Date().toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"})}. ${usedLiveSessionFallback ? "Vorläufiger Wert aus der aktuell laufenden Ladung; abgeschlossene Tagesvorgänge sind im Easee-Bericht noch nicht enthalten." : "Tageswert aus dem Easee-Bericht."} Solar-/Netzanteil wird anhand des heutigen Eigenverbrauchsanteils der Gesamtanlage näherungsweise auf den Easee-Ladeverbrauch verteilt.`;
   } catch(e) {
     ["easeeTodayTotal","easeeTodaySolar","easeeTodayGrid"].forEach(id=>$(id).textContent="–");
     info.textContent="Tageswerte nicht verfügbar: "+e.message;
