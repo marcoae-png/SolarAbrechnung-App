@@ -1,0 +1,16 @@
+{
+  "id": "/SolarAbrechnung-App/easee-index",
+  "name": "Easee Lade-App",
+  "short_name": "Easee",
+  "description": "Persönliche Easee-Ladeübersicht mit Ladestatus, Tagesenergie, Batteriestand und Reichweite.",
+  "lang": "de-CH",
+  "start_url": "/SolarAbrechnung-App/easee-index",
+  "scope": "/SolarAbrechnung-App/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0c1714",
+  "theme_color": "#10231d",
+  "icons": [
+    {"src": "easee-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable"}
+  ]
+}
