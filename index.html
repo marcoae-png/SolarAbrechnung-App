@@ -425,8 +425,32 @@ async function refreshEaseeToday(chargers) {
   const info=$("easeeTodayMessage");
   try {
     const range=localDayRange();
-    const daily=await easeeApiRequest("/api/easee-daily?"+new URLSearchParams({siteId:easeeLiveSiteId,from:range.from,to:range.to,date:range.date}));
-    const total=Math.max(0,Number(daily.totalKwh||0));
+    const daily=await easeeApiRequest("/api/easee-daily?"+new URLSearchParams({siteId:easeeLiveSiteId,date:range.date}));
+    if(!daily.fileBase64) throw new Error("Easee-Tagesbericht enthält keine Datei.");
+    if(!window.XLSX) throw new Error("Excel-Bibliothek konnte nicht geladen werden.");
+    const dailyBytes=Uint8Array.from(atob(daily.fileBase64),c=>c.charCodeAt(0));
+    const dailyWb=XLSX.read(dailyBytes,{type:"array",cellDates:false});
+    const dailyWs=dailyWb.Sheets[dailyWb.SheetNames[0]];
+    const dailyRows=XLSX.utils.sheet_to_json(dailyWs,{header:1,raw:false,defval:""});
+    const dailyHeaderIndex=dailyRows.findIndex(r=>r.some(v=>String(v).trim()==="Energy (kWh)"));
+    if(dailyHeaderIndex<0) throw new Error("Spalte «Energy (kWh)» fehlt im Easee-Tagesbericht.");
+    const dailyHeaders=dailyRows[dailyHeaderIndex].map(v=>String(v).trim());
+    const dailyEnergyCol=dailyHeaders.indexOf("Energy (kWh)");
+    const totalRow=dailyRows.find(r=>String(r[0]??"").trim().startsWith("Total Energy"));
+    let total=0;
+    if(totalRow){
+      const raw=String(totalRow[1]??"").trim().replace(/\\s/g,"").replace(/\\.(?=\\d{3}(?:\\D|$))/g,"").replace(",",".");
+      total=Number(raw);
+    } else {
+      total=dailyRows.slice(dailyHeaderIndex+1).reduce((sum,row)=>{
+        const label=String(row[0]??"").trim().toLowerCase();
+        if(label.startsWith("total")) return sum;
+        const raw=String(row[dailyEnergyCol]??"").trim().replace(/\\s/g,"").replace(/\\.(?=\\d{3}(?:\\D|$))/g,"").replace(",",".");
+        const value=Number(raw);
+        return sum+(Number.isFinite(value)&&value>0?value:0);
+      },0);
+    }
+    if(!Number.isFinite(total)||total<0) throw new Error("Easee-Gesamtsumme im Tagesbericht ist ungültig.");
     let solarSnapshot=easeeTodaySolarCache;
     if(!solarSnapshot || solarSnapshot.date!==range.date || Date.now()-solarSnapshot.savedAt>5*60*1000) {
       const solarResult=await solarDataRequest("/api/solar-statistics?"+new URLSearchParams({from:range.from,to:range.to,accuracy:"low"}).toString());
