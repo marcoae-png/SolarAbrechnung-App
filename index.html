@@ -226,7 +226,7 @@ tfoot th{color:#24715e}
       <div class="card" style="margin-top:14px;box-shadow:none">
         <h3>Heute geladen · Elektroauto</h3>
         <div class="solar-metrics">
-          <div class="solar-metric"><span>Gesamt geladen</span><b id="easeeTodayTotal">–</b><small>kWh heute</small></div>
+          <div class="solar-metric"><span>Gesamt geladen</span><b id="easeeTodayTotal">–</b><small>heute geladen</small></div>
           <div class="solar-metric"><span>Davon Solarstrom</span><b id="easeeTodaySolar">–</b><small id="easeeTodaySolarPct">geschätzt</small></div>
           <div class="solar-metric"><span>Davon Netzstrom</span><b id="easeeTodayGrid">–</b><small id="easeeTodayGridPct">geschätzt</small></div>
         </div>
@@ -432,21 +432,26 @@ async function refreshEaseeToday(chargers) {
     const dailyWb=XLSX.read(dailyBytes,{type:"array",cellDates:false});
     const dailyWs=dailyWb.Sheets[dailyWb.SheetNames[0]];
     const dailyRows=XLSX.utils.sheet_to_json(dailyWs,{header:1,raw:false,defval:""});
-    const dailyHeaderIndex=dailyRows.findIndex(r=>r.some(v=>String(v).trim()==="Energy (kWh)"));
+    const dailyHeaderIndex=dailyRows.findIndex(r=>r.some(v=>String(v).trim().toLowerCase()==="energy (kwh)"));
     if(dailyHeaderIndex<0) throw new Error("Spalte «Energy (kWh)» fehlt im Easee-Tagesbericht.");
-    const dailyHeaders=dailyRows[dailyHeaderIndex].map(v=>String(v).trim());
-    const dailyEnergyCol=dailyHeaders.indexOf("Energy (kWh)");
-    const totalRow=dailyRows.find(r=>String(r[0]??"").trim().startsWith("Total Energy"));
-    let total=0;
-    if(totalRow){
-      const raw=String(totalRow[1]??"").trim().replace(/\\s/g,"").replace(/\\.(?=\\d{3}(?:\\D|$))/g,"").replace(",",".");
-      total=Number(raw);
-    } else {
+    const dailyHeaders=dailyRows[dailyHeaderIndex].map(v=>String(v).trim().toLowerCase());
+    const dailyEnergyCol=dailyHeaders.indexOf("energy (kwh)");
+    // Easee-Berichte haben je nach Exportformat die Gesamtsumme in der
+    // Spalte «Energy (kWh)» – nicht zwingend in Spalte B.
+    const parseEaseeNumber=value=>{
+      let raw=String(value??"").replace(/[\s\u00a0']/g,"").trim();
+      if(!raw) return NaN;
+      if(raw.includes(",")) raw=raw.replace(/\./g,"").replace(",",".");
+      return Number(raw);
+    };
+    const totalRow=dailyRows.find(r=>String(r[0]??"").trim().toLowerCase().startsWith("total energy"));
+    let total=totalRow ? parseEaseeNumber(totalRow[dailyEnergyCol]) : NaN;
+    // Falls die Total-Zeile keine Zahl enthält, die einzelnen Sitzungen addieren.
+    if(!Number.isFinite(total) || total<=0){
       total=dailyRows.slice(dailyHeaderIndex+1).reduce((sum,row)=>{
         const label=String(row[0]??"").trim().toLowerCase();
         if(label.startsWith("total")) return sum;
-        const raw=String(row[dailyEnergyCol]??"").trim().replace(/\\s/g,"").replace(/\\.(?=\\d{3}(?:\\D|$))/g,"").replace(",",".");
-        const value=Number(raw);
+        const value=parseEaseeNumber(row[dailyEnergyCol]);
         return sum+(Number.isFinite(value)&&value>0?value:0);
       },0);
     }
