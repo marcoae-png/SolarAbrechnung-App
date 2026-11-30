@@ -1009,14 +1009,29 @@ async function saveEaseeLiveSample(siteId,list){
   const now=Date.now(); if(now-easeeLastHistoryWrite<EASEE_HISTORY_INTERVAL)return;
   const power=list.reduce((sum,c)=>sum+Math.max(0,Number(c.totalPower??c.power??0)||0),0);
   const charging=power>0.05;
-  try{await addDoc(collection(db,"easeeLiveHistory"),{ownerUid:currentUser.uid,siteId:String(siteId),sampledAt:now,powerKw:power,charging,createdAt:serverTimestamp()});easeeLastHistoryWrite=now;}catch(e){console.warn("Easee-Live-Aufzeichnung fehlgeschlagen",e);}
+  try{
+    // Verlauf im bereits verwendeten, benutzereigenen Easee-Mapping-Dokument speichern,
+    // damit keine zusätzliche Firestore-Collection/Richtlinienfreigabe erforderlich ist.
+    const historyRef=doc(db,"easeeMappings",currentUser.uid);
+    const oldSnap=await getDoc(historyRef);
+    const oldData=oldSnap.exists()?oldSnap.data():{};
+    const cutoff=now-24*60*60*1000;
+    const samples=(Array.isArray(oldData.easeeLiveSamples)?oldData.easeeLiveSamples:[])
+      .filter(x=>Number(x.sampledAt||0)>=cutoff && String(x.siteId)===String(siteId));
+    samples.push({siteId:String(siteId),sampledAt:now,powerKw:power,charging});
+    await setDoc(historyRef,{ownerUid:currentUser.uid,easeeLiveSamples:samples,updatedAt:serverTimestamp()},{merge:true});
+    easeeLastHistoryWrite=now;
+  }catch(e){console.warn("Easee-Live-Aufzeichnung fehlgeschlagen",e);}
 }
 async function renderEaseeLiveHistory(siteId){
   const host=$("easeeLiveHistory"); if(!host)return;
   try{
     const since=Date.now()-24*60*60*1000;
-    const snap=await getDocs(query(collection(db,"easeeLiveHistory"),where("ownerUid","==",currentUser.uid)));
-    const rows=snap.docs.map(x=>x.data()).filter(x=>String(x.siteId)===String(siteId)&&Number(x.sampledAt||0)>=since).sort((a,b)=>a.sampledAt-b.sampledAt);
+    const snap=await getDoc(doc(db,"easeeMappings",currentUser.uid));
+    const data=snap.exists()?snap.data():{};
+    const rows=(Array.isArray(data.easeeLiveSamples)?data.easeeLiveSamples:[])
+      .filter(x=>String(x.siteId)===String(siteId)&&Number(x.sampledAt||0)>=since)
+      .sort((a,b)=>a.sampledAt-b.sampledAt);
     if(!rows.length){host.innerHTML='<h4 style="margin:8px 0">Ladeverlauf · 24 Stunden</h4><p class="muted small">Die Aufzeichnung startet jetzt. Verlauf erscheint nach den ersten Messungen.</p>';return;}
     const W=700,H=180,pad=32,max=Math.max(1,...rows.map(x=>Number(x.powerKw||0)),7.2),xspan=24*60*60*1000;
     const pts=rows.map(r=>({x:pad+(Math.max(0,r.sampledAt-since)/xspan)*(W-2*pad),y:H-pad-(Math.max(0,Number(r.powerKw||0))/max)*(H-2*pad),r}));
