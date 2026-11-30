@@ -1018,9 +1018,11 @@ async function refreshEaseeLive(){
     else body.innerHTML=list.map(c=>{
       const mode=Number(c.chargerOpMode??c.opMode);
       const online=c.isOnline!==false;
-      const charging=online&&mode===3;
       const kw=Number(c.totalPower??c.power??0), kwh=Number(c.sessionEnergy??0);
-      const label=!online?"Offline":(EASEE_MODES[mode]||"Unbekannt");
+      // Ladezustand oder positive Leistung hat Vorrang vor einem eventuell
+      // veralteten Offline-/Cloud-Flag.
+      const charging=mode===3||kw>0;
+      const label=charging?"Lädt":(!online?"Offline":(EASEE_MODES[mode]||"Unbekannt"));
       const detail=charging?`${kw.toLocaleString("de-CH",{maximumFractionDigits:1})} kW · ${kwh.toLocaleString("de-CH",{maximumFractionDigits:2})} kWh in dieser Ladung`:(mode===4&&kwh>0?`${kwh.toLocaleString("de-CH",{maximumFractionDigits:2})} kWh geladen`:"");
       return `<div class="el-item ${charging?"charging":(mode===5?"error":"")}"><span class="el-dot"></span><div><b>${esc(c.name||c.id||"Ladestation")} · ${esc(label)}</b>${detail?`<small>${esc(detail)}</small>`:""}</div></div>`;
     }).join("");
