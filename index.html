@@ -839,7 +839,11 @@ onAuthStateChanged(auth,async user=>{
   $("appView").classList.toggle("hidden",!user);
   if(!user) return;
   $("userEmail").textContent=(user.email||user.uid)+(user._trialLeft!=null?` · Testphase: noch ${user._trialLeft} Tage`:"");
-  try { await loadAll(); await leafLoad(); } catch(e) { alert("Firebase-Daten konnten nicht geladen werden: "+e.message); }
+  try { await loadAll(); await leafLoad();
+      
+      window.leafLoad = leafLoad;
+      
+      } catch(e) { alert("Firebase-Daten konnten nicht geladen werden: "+e.message); }
   try { await loadSolarConnection(); } catch(e) { $("solarConnectionMessage").textContent="Solar-Manager: "+e.message; }
 });
 
