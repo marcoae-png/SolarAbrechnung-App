@@ -1015,15 +1015,15 @@ async function renderEaseeLiveHistory(siteId){
   const host=$("easeeLiveHistory"); if(!host)return;
   try{
     const since=Date.now()-24*60*60*1000;
-    const snap=await getDocs(query(collection(db,"easeeLiveHistory"),where("ownerUid","==",currentUser.uid),where("sampledAt",">=",since)));
-    const rows=snap.docs.map(x=>x.data()).filter(x=>String(x.siteId)===String(siteId)).sort((a,b)=>a.sampledAt-b.sampledAt);
+    const snap=await getDocs(query(collection(db,"easeeLiveHistory"),where("ownerUid","==",currentUser.uid)));
+    const rows=snap.docs.map(x=>x.data()).filter(x=>String(x.siteId)===String(siteId)&&Number(x.sampledAt||0)>=since).sort((a,b)=>a.sampledAt-b.sampledAt);
     if(!rows.length){host.innerHTML='<h4 style="margin:8px 0">Ladeverlauf · 24 Stunden</h4><p class="muted small">Die Aufzeichnung startet jetzt. Verlauf erscheint nach den ersten Messungen.</p>';return;}
     const W=700,H=180,pad=32,max=Math.max(1,...rows.map(x=>Number(x.powerKw||0)),7.2),xspan=24*60*60*1000;
     const pts=rows.map(r=>({x:pad+(Math.max(0,r.sampledAt-since)/xspan)*(W-2*pad),y:H-pad-(Math.max(0,Number(r.powerKw||0))/max)*(H-2*pad),r}));
     const path=pts.map((p,i)=>(i?'L':'M')+p.x.toFixed(1)+','+p.y.toFixed(1)).join(' ');
     const dots=pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="3" fill="${p.r.charging?'#24715e':'#9aa8a1'}"><title>${new Date(p.r.sampledAt).toLocaleTimeString('de-CH')} · ${Number(p.r.powerKw||0).toFixed(2)} kW</title></circle>`).join('');
     host.innerHTML=`<h4 style="margin:8px 0">Ladeverlauf · letzte 24 Stunden</h4><div style="overflow-x:auto"><svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:850px;display:block" role="img" aria-label="Ladeleistung im Verlauf"><line x1="${pad}" y1="${H-pad}" x2="${W-pad}" y2="${H-pad}" stroke="currentColor" opacity=".25"/><line x1="${pad}" y1="${pad}" x2="${pad}" y2="${H-pad}" stroke="currentColor" opacity=".25"/><path d="${path}" fill="none" stroke="#24715e" stroke-width="3" stroke-linejoin="round"/>${dots}<text x="${pad}" y="${H-8}" font-size="12" fill="currentColor">vor 24 h</text><text x="${W-pad}" y="${H-8}" font-size="12" text-anchor="end" fill="currentColor">jetzt</text><text x="8" y="${pad}" font-size="12" fill="currentColor">${max.toFixed(1)} kW</text></svg></div><p class="muted small">Grün = Ladeleistung. Graue Punkte = nicht geladen. Messung alle ca. 5 Minuten, wenn das Dashboard geöffnet ist.</p>`;
-  }catch(e){host.innerHTML='<p class="muted small">Ladeverlauf konnte nicht geladen werden.</p>';console.warn(e);}
+  }catch(e){host.innerHTML=`<p class="muted small">Ladeverlauf konnte nicht geladen werden: ${esc(e.message||String(e))}</p>`;console.warn("Easee-Ladeverlauf Fehler",e);}
 }
 const EASEE_MODES={1:"Kein Auto angeschlossen",2:"Auto angeschlossen · wartet auf Start",3:"Lädt",4:"Laden beendet",5:"Fehler",6:"Bereit zum Laden"};
 async function refreshEaseeLive(){
