@@ -288,7 +288,7 @@ function renderMonths(){
   const mh=x=>`<th>${MN[x.m]} ${String(x.y).slice(2)}${x.cur?"<small>laufend</small>":""}</th>`;
   const nx=anySolar?(hasCost?3:2):0;
   const xh=anySolar?`<th class="x x1">Solar kWh</th><th class="x">Netz kWh</th>${hasCost?'<th class="x">CHF</th>':""}`:"";
-  const head=`<tr><th>kWh</th>${list.map(mh).join("")}${xh}<th class="tot">Total</th></tr>`;
+  const head=`<tr><th>kWh</th>${list.map(mh).join("")}${xh}<th class="tot">Total kWh</th></tr>`;
   const dot=c=>`<span class="kd" style="background:${c}"></span>`;
   const row=(name,f,xs,total,cls)=>`<tr class="${cls||""}"><th scope="row">${name}</th>${list.map(x=>{const t=f(x);return `<td class="${x.cur?"cur ":""}${t==="–"?"na":""}">${t}</td>`}).join("")}${xs.map((t,i)=>`<td class="x${i===0?" x1":""}">${t}</td>`).join("")}<td class="tot">${total}</td></tr>`;
   const ps=(x,k)=>{const mt=sum(x),pk=Number(x.d?.byKey?.[k]||0),v=split(x);return v&&mt>0?{s:pk*v.s/mt,g:pk*v.g/mt}:null};
