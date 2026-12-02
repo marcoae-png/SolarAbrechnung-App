@@ -287,11 +287,18 @@ function renderMonths(){
   const mh=x=>`${MN[x.m]} ${String(x.y).slice(2)}${x.cur?"*":""}`;
   const head=`<tr><th>Key</th>${list.map(x=>`<th>${mh(x)}</th>`).join("")}<th>Total</th></tr>`;
   const row=(name,f,total,bold)=>`<tr><td>${bold?`<b>${name}</b>`:name}</td>${list.map(x=>{const t=f(x);return `<td>${bold?`<b>${t}</b>`:t}</td>`}).join("")}<td><b>${total}</b></td></tr>`;
-  const keyRows=keys.map(k=>row(`<b>${esc(k)}</b>`,x=>x.d&&x.d.byKey[k]>0?fmt(x.d.byKey[k]):"–",fmt(tot[k]),false)).join("");
+  const keyRows=keys.map(k=>{
+    const totalRow=row(`<b>${esc(k)}</b>`,x=>x.d&&x.d.byKey[k]>0?fmt(x.d.byKey[k]):"–",fmt(tot[k]),false);
+    if(!anySolar)return totalRow;
+    const personSplit=(x)=>{const monthTotal=sum(x),personKwh=Number(x.d?.byKey?.[k]||0),v=split(x);return v&&monthTotal>0?{s:personKwh*v.s/monthTotal,g:personKwh*v.g/monthTotal}:null};
+    const solarPerson=row(`↳ ${esc(k)} · Solar`,x=>personSplit(x)?fmt(personSplit(x).s):"–",fmt(list.reduce((a,x)=>a+(personSplit(x)?.s||0),0)),false);
+    const gridPerson=row(`↳ ${esc(k)} · Netz`,x=>personSplit(x)?fmt(personSplit(x).g):"–",fmt(list.reduce((a,x)=>a+(personSplit(x)?.g||0),0)),false);
+    return totalRow+solarPerson+gridPerson;
+  }).join("");
   const sumRow=row("Total",x=>x.d?fmt(sum(x)):"–",fmt(allKwh),true);
-  const extra=anySolar?row("Solar",x=>split(x)?fmt(split(x).s):"–",fmt(totS),false)+row("Netz",x=>split(x)?fmt(split(x).g):"–",fmt(totG),false)+(hasCost?row("CHF",x=>split(x)?fmt(costOf(split(x)),2,2):"–",fmt(totCost,2,2),false):""):"";
+  const extra=anySolar?row("Solar gesamt",x=>split(x)?fmt(split(x).s):"–",fmt(totS),false)+row("Netz gesamt",x=>split(x)?fmt(split(x).g):"–",fmt(totG),false)+(hasCost?row("CHF gesamt",x=>split(x)?fmt(costOf(split(x)),2,2):"–",fmt(totCost,2,2),false):""):"";
   const monthChartHtml=`<div class="label" style="margin-top:10px">Geladen pro Monat</div><div style="margin-top:6px">${bars}</div><div class="legend">${legend}</div>`;
-  const tableHtml=`<div class="wcard"><div class="label">Tabelle (kWh, * = laufender Monat)</div><div class="mtable"><table><thead>${head}</thead><tbody>${keyRows}${sumRow}${extra}</tbody></table></div></div>`;
+  const tableHtml=`<div class="wcard"><div class="label">Tabelle (kWh, * = laufender Monat)</div><div class="smallnote">Solar- und Netzanteil je Key sind proportional zum geschätzten Monatsanteil der Gesamtanlage aufgeteilt.</div><div class="mtable"><table><thead>${head}</thead><tbody>${keyRows}${sumRow}${extra}</tbody></table></div></div>`;
   const viewContent=monthView==="chart"?monthChartHtml:monthView==="solar"?solarChart:tableHtml;
   out.innerHTML=`<div class="smallnote" style="margin-top:12px">Gesamt 6 Monate: <b>${fmt(allKwh)} kWh</b>${stand}</div>${viewContent}`;
 }
