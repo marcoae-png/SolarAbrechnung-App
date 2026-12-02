@@ -59,7 +59,7 @@ html.widget .theme-btn#widgetBtn{background:linear-gradient(135deg,#35d982,#a0f1
 .srow{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted2)}
 .price-grid{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end}.price-grid .field{margin:0}
 .mrow{display:grid;grid-template-columns:54px 1fr 124px;gap:10px;align-items:center;margin:8px 0;font-size:12px}.mrow b{text-align:right}
-.mbar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--track)}.mbar i{display:block;height:100%}
+.mbar{display:flex;height:22px;border-radius:8px;overflow:hidden;background:var(--track)}.mbar i{display:flex;align-items:center;justify-content:center;height:100%;overflow:hidden}.mbar i em{font-style:normal;font-size:10px;font-weight:800;color:#062014;white-space:nowrap}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:var(--muted2);margin-top:10px}.legend b{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
 .mtable{overflow:auto;margin-top:12px}.mtable table{width:100%;border-collapse:collapse;font-size:12px}.mtable th,.mtable td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--hair2);white-space:nowrap}.mtable th:first-child,.mtable td:first-child{text-align:left}.mtable th{color:var(--label);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
 html.widget .solarbox,html.widget #priceCard{display:none!important}
@@ -92,18 +92,17 @@ window.addEventListener("hashchange",function(){d.classList.toggle("widget",loca
 <div class="wrap">
  <header class="top"><div class="brand"><div class="logo">ϟ</div><div><div class="eyebrow">Persönliche Ladeübersicht</div><h1 class="title">Easee Lade-App</h1><p class="sub">Ladestatus · Batteriestand · Reichweite</p></div></div><div class="tools"><button id="widgetBtn" class="btn secondary theme-btn" type="button" aria-label="Widget-Ansicht" title="Widget-Ansicht">▣</button><button id="themeBtn" class="btn secondary theme-btn" type="button" aria-label="Hell/Dunkel umschalten"></button><button id="logout" class="btn secondary hidden">Abmelden</button></div></header>
  <section id="authPanel" class="card auth"><div class="eyebrow">Willkommen</div><h2 style="margin:5px 0 4px;font-size:24px">Anmelden</h2><p class="sub">Diese Seite ist unabhängig vom SolarAbrechnungstool.</p><div class="field"><label for="email">E-Mail-Adresse</label><input id="email" type="email" autocomplete="username" placeholder="name@beispiel.ch"></div><div class="field"><label for="password">Passwort</label><input id="password" type="password" autocomplete="current-password" placeholder="Passwort"></div><div class="actions"><button id="login" class="btn">Anmelden</button><button id="register" class="btn secondary">Konto erstellen</button></div><div id="authMsg" class="msg">Für den ersten Zugang einmalig «Konto erstellen» wählen.</div></section>
- <main id="appPanel" class="hidden"><section class="card"><div class="station-head"><div><div class="eyebrow">Live-Überblick</div><h2 style="margin:4px 0 0;font-size:24px">Deine Ladestation</h2></div><button id="refresh" class="btn secondary">Aktualisieren</button></div><div id="liveMsg" class="msg">Verbindung wird aufgebaut …</div><div id="stations"></div><section class="card" style="margin:15px 0 0;padding:18px;background:linear-gradient(135deg,var(--sub2-a),var(--sub2-b))"><div class="eyebrow">Tagesübersicht</div><h2 style="margin:4px 0 0;font-size:22px">Heute geladen · Elektroauto</h2><div class="today-grid"><div class="today-value"><span>Gesamt heute geladen</span><strong id="todayTotal">–</strong></div><div class="today-value"><span>Aktuelle Ladung</span><strong id="todayLive">–</strong></div><div class="today-value"><span>Ladevorgänge</span><strong id="todaySessions">–</strong></div></div><div id="todayMsg" class="msg">Tageswerte werden geladen …</div></section><section class="card" style="margin:15px 0 0;padding:18px"><div class="eyebrow">Monatsübersicht</div><h2 style="margin:4px 0 0;font-size:22px">Geladen pro Monat</h2><p class="smallnote" style="margin:6px 0 0">Letzte 6 Monate, aufgeteilt nach Easee-Key. Abgeschlossene Monate werden auf diesem Gerät gespeichert.</p><div class="entry" style="margin-top:12px;padding-top:12px"><button id="monthLoad" class="btn" type="button">Monate laden</button><button id="monthReload" class="btn secondary" type="button">Alle neu laden</button></div><div id="monthMsg" class="msg"></div><div id="monthOut"></div></section><details id="priceCard" class="wcard"><summary>Strompreise (für die Kosten in der Monatsübersicht)</summary><p class="smallnote">Wird in deinem Konto gespeichert und auf allen Geräten verwendet. Damit berechnet die Monatsübersicht die Kosten. Die Rechnungen im SolarAbrechnung-Portal bleiben davon unberührt.</p><div class="price-grid"><div class="field"><label for="priceGrid">Netzstrom Rp./kWh</label><input id="priceGrid" type="number" min="0" step="0.01" placeholder="z. B. 28"></div><div class="field"><label for="priceSolar">Solarstrom Rp./kWh</label><input id="priceSolar" type="number" min="0" step="0.01" placeholder="z. B. 10"></div><button id="priceSave" class="btn" type="button">Speichern</button></div><div id="priceMsg" class="msg"></div></details><div id="updated" class="updated"></div><div class="updated">Freigabe-ID für die Einrichtung: <code id="viewerUid" style="color:var(--accent-text);overflow-wrap:anywhere"></code></div><details id="widgetCard" class="wcard"><summary>Android-Widget einrichten</summary><p class="smallnote">Erstellt einen privaten Link, über den ein Widget-App (z. B. KWGT) Batteriestand, Reichweite und Leistung abruft. Wer den Link kennt, sieht diese Werte – nicht weitergeben. Ein neuer Link macht den alten ungültig.</p><div class="entry"><button id="widgetLinkBtn" class="btn" type="button">Widget-Link erstellen</button><button id="widgetOffBtn" class="btn secondary" type="button">Link widerrufen</button></div><div id="widgetOut" class="hidden"><input id="widgetLink" readonly style="width:100%;margin-top:8px"><button id="widgetCopy" class="btn secondary" type="button" style="margin-top:8px">Link kopieren</button></div><div id="widgetMsg" class="msg"></div></details></section><p class="smallnote">Die Werte für Batteriestand und Reichweite sind Schätzungen. Fahrzeugdaten werden nicht direkt aus dem Nissan Leaf ausgelesen.</p></main>
+ <main id="appPanel" class="hidden"><section class="card"><div class="station-head"><div><div class="eyebrow">Live-Überblick</div><h2 style="margin:4px 0 0;font-size:24px">Deine Ladestation</h2></div><button id="refresh" class="btn secondary">Aktualisieren</button></div><div id="liveMsg" class="msg">Verbindung wird aufgebaut …</div><div id="stations"></div><section class="card" style="margin:15px 0 0;padding:18px;background:linear-gradient(135deg,var(--sub2-a),var(--sub2-b))"><div class="eyebrow">Tagesübersicht</div><h2 style="margin:4px 0 0;font-size:22px">Heute geladen · Elektroauto</h2><div class="today-grid"><div class="today-value"><span>Gesamt heute geladen</span><strong id="todayTotal">–</strong></div><div class="today-value"><span>Aktuelle Ladung</span><strong id="todayLive">–</strong></div><div class="today-value"><span>Ladevorgänge</span><strong id="todaySessions">–</strong></div></div><div id="todayMsg" class="msg">Tageswerte werden geladen …</div></section><section class="card" style="margin:15px 0 0;padding:18px"><div class="eyebrow">Monatsübersicht</div><h2 style="margin:4px 0 0;font-size:22px">Geladen pro Monat</h2><p class="smallnote" style="margin:6px 0 0">Letzte 6 Monate, aufgeteilt nach Easee-Key (Anteil in % im Balken). Wird einmal täglich automatisch aktualisiert, sobald du die App öffnest.</p><div class="entry" style="margin-top:12px;padding-top:12px"><button id="monthLoad" class="btn" type="button">Monate laden</button><button id="monthReload" class="btn secondary" type="button">Alle neu laden</button></div><div id="monthMsg" class="msg"></div><div id="monthOut"></div></section><div id="updated" class="updated"></div><div class="updated">Freigabe-ID für die Einrichtung: <code id="viewerUid" style="color:var(--accent-text);overflow-wrap:anywhere"></code></div><details id="widgetCard" class="wcard"><summary>Android-Widget einrichten</summary><p class="smallnote">Erstellt einen privaten Link, über den ein Widget-App (z. B. KWGT) Batteriestand, Reichweite und Leistung abruft. Wer den Link kennt, sieht diese Werte – nicht weitergeben. Ein neuer Link macht den alten ungültig.</p><div class="entry"><button id="widgetLinkBtn" class="btn" type="button">Widget-Link erstellen</button><button id="widgetOffBtn" class="btn secondary" type="button">Link widerrufen</button></div><div id="widgetOut" class="hidden"><input id="widgetLink" readonly style="width:100%;margin-top:8px"><button id="widgetCopy" class="btn secondary" type="button" style="margin-top:8px">Link kopieren</button></div><div id="widgetMsg" class="msg"></div></details></section><p class="smallnote">Die Werte für Batteriestand und Reichweite sind Schätzungen. Fahrzeugdaten werden nicht direkt aus dem Nissan Leaf ausgelesen.</p></main>
 </div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import { getAuth, onAuthStateChanged, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 const firebaseConfig={apiKey:"AIzaSyAB4BQAfRwYArWTSj8uErj5dLnMoq85qyg",authDomain:"solarabrechnung.firebaseapp.com",databaseURL:"https://solarabrechnung-default-rtdb.europe-west1.firebasedatabase.app",projectId:"solarabrechnung",storageBucket:"solarabrechnung.firebasestorage.app",messagingSenderId:"623287479275",appId:"1:623287479275:web:f453b02cc9cc27109e47ae"};
 const API="https://solarabrechnung-api.marco-ae87.workers.dev";
-const app=initializeApp(firebaseConfig);const auth=getAuth(app);const db=getFirestore(app);
+const app=initializeApp(firebaseConfig);const auth=getAuth(app);
 const $=id=>document.getElementById(id);
 let siteId="",timer=null,currentUser=null,lastCh=null,solarCache=null,monthsShown=false;
-const BATT=62,EFF=0.9,DEFAULT_CONS=21,PRICE_KEY="father_easee_prices";
+const BATT=62,EFF=0.9,DEFAULT_CONS=21;
 const MN=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
 const COLORS=["#45e08e","#80c8ff","#f0a928","#c792ea","#ff8585","#9db1a6"];
 const p2=n=>String(n).padStart(2,"0");
@@ -158,19 +157,6 @@ async function refreshToday(chargers){
     $("todaySessions").textContent="–";
     msg.textContent="Tagesbericht nicht verfügbar: "+e.message+(live>0?" Angezeigt wird vorläufig nur die laufende Ladung.":"");
   }
-}
-
-/* ---------- Strompreise (nur auf diesem Gerät) ---------- */
-function prices(){const p=read(PRICE_KEY)||{};return {grid:Number(p.grid)||0,solar:Number(p.solar)||0}}
-function loadPrices(){
-  const p=read(PRICE_KEY)||{};$("priceGrid").value=p.grid??"";$("priceSolar").value=p.solar??"";
-  const uid=currentUser?.uid;if(!uid)return;
-  getDoc(doc(db,"easeePrices",uid)).then(snap=>{
-    if(!snap.exists())return;
-    const d=snap.data(),g=Number(d.grid),v=Number(d.solar);
-    if(!Number.isFinite(g)||!Number.isFinite(v))return;
-    write(PRICE_KEY,{grid:g,solar:v});$("priceGrid").value=g;$("priceSolar").value=v;renderMonths();refresh();
-  }).catch(()=>{/* ohne Freigabe weiter mit dem lokalen Wert */});
 }
 
 /* ---------- Verbrauch lernen (Kilometerstand + Batteriestand) ---------- */
@@ -230,7 +216,6 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-save]");if
 function lastMonths(n){const out=[],now=new Date();for(let i=n-1;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);out.push({y:d.getFullYear(),m:d.getMonth(),cur:i===0})}return out}
 const mKey=x=>`father_easee_month_${siteId}_${x.y}-${p2(x.m+1)}`;
 const sumKeys=d=>Object.values(d.byKey||{}).reduce((a,v)=>a+Number(v||0),0);
-let monthView="solar";
 function renderMonths(){
   const out=$("monthOut");
   if(!siteId)return;
@@ -242,44 +227,38 @@ function renderMonths(){
   const col=k=>COLORS[keys.indexOf(k)%COLORS.length];
   const sum=x=>x.d?sumKeys(x.d):0;
   const max=Math.max(1,...list.map(sum));
-  const split=x=>x.d&&x.d.rate!=null?{s:sum(x)*x.d.rate,g:sum(x)*(1-x.d.rate)}:null;
-  const anySolar=list.some(x=>split(x));
-  const totS=list.reduce((a,x)=>a+(split(x)?.s||0),0),totG=list.reduce((a,x)=>a+(split(x)?.g||0),0);
   const allKwh=list.reduce((a,x)=>a+sum(x),0);
-  const pr=prices(),hasCost=anySolar&&pr.grid>0;
-  const costOf=v=>v.s*pr.solar/100+v.g*pr.grid/100;
-  const totCost=list.reduce((a,x)=>a+(split(x)?costOf(split(x)):0),0);
-  const label=x=>`${MN[x.m]} ${String(x.y).slice(2)}`;
-  const tiles=`<div class="today-grid"><div class="today-value"><span>Geladen (6 Monate)</span><strong>${fmt(allKwh)} kWh</strong></div><div class="today-value"><span>Solaranteil</span><strong>${anySolar&&totS+totG>0?fmt(totS/(totS+totG)*100,0,0)+" %":"–"}</strong></div><div class="today-value"><span>Kosten</span><strong>${hasCost?"CHF "+fmt(totCost,2,2):"–"}</strong></div></div>`;
-  const seg=`<div class="seg"><button type="button" data-mview="solar" class="${monthView==="solar"?"on":""}">Solar / Netz</button><button type="button" data-mview="key" class="${monthView==="key"?"on":""}">Pro Key</button></div>`;
-  let chart,legend;
-  if(monthView==="key"){
-    chart=list.map(x=>{
-      if(!x.d)return `<div class="mrow"><span>${label(x)}</span><div class="mbar"></div><span class="mval"><b>–</b></span></div>`;
-      const segs=keys.filter(k=>Number(x.d.byKey[k])>0).map(k=>`<i title="${esc(k)}: ${fmt(x.d.byKey[k])} kWh" style="width:${(x.d.byKey[k]/max*100).toFixed(2)}%;background:${col(k)}"></i>`).join("");
-      return `<div class="mrow"><span>${label(x)}</span><div class="mbar">${segs}</div><span class="mval"><b>${fmt(sum(x))} kWh</b></span></div>`;
+  const at=list.find(x=>x.cur)?.d?.at,stand=at?` · Stand ${new Date(at).toLocaleString("de-CH",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}`:"";
+  const bars=list.map(x=>{
+    const label=`${MN[x.m]} ${String(x.y).slice(2)}`;
+    if(!x.d)return `<div class="mrow"><span>${label}</span><div class="mbar"></div><span class="mval"><b>–</b></span></div>`;
+    const month=sum(x);
+    const segs=keys.filter(k=>Number(x.d.byKey[k])>0).map(k=>{
+      const kwh=Number(x.d.byKey[k]),w=kwh/max*100,pct=month>0?kwh/month*100:0;
+      return `<i title="${esc(k)}: ${fmt(kwh)} kWh (${fmt(pct,0,0)} %)" style="width:${w.toFixed(2)}%;background:${col(k)}">${w>=9?`<em>${fmt(pct,0,0)} %</em>`:""}</i>`;
     }).join("");
-    legend=keys.map(k=>`<span><b style="background:${col(k)}"></b>${esc(k)} · ${fmt(tot[k])} kWh</span>`).join("");
-  }else if(!anySolar){
-    chart='<div class="smallnote" style="margin-top:12px">Solar-/Netzanteil ist nicht verfügbar (Solar-Manager nicht verbunden oder keine Daten). Tippe auf «Alle neu laden», um es erneut zu versuchen.</div>';
-    legend="";
-  }else{
-    chart=list.map(x=>{
-      const v=split(x);
-      if(!v)return `<div class="mrow"><span>${label(x)}</span><div class="mbar"></div><span class="mval"><b>–</b></span></div>`;
-      return `<div class="mrow"><span>${label(x)}</span><div class="mbar" title="Solar ${fmt(v.s)} kWh · Netz ${fmt(v.g)} kWh"><i style="width:${(v.s/max*100).toFixed(2)}%;background:var(--green)"></i><i style="width:${(v.g/max*100).toFixed(2)}%;background:#c9a765"></i></div><span class="mval"><b>${fmt(sum(x))} kWh</b><small>${fmt(x.d.rate*100,0,0)} % Solar${hasCost?" · CHF "+fmt(costOf(v),2,2):""}</small></span></div>`;
-    }).join("");
-    legend=`<span><b style="background:var(--green)"></b>Solarstrom · ${fmt(totS)} kWh</span><span><b style="background:#c9a765"></b>Netzstrom · ${fmt(totG)} kWh</span>`;
-  }
-  const head=`<tr><th>Monat</th>${keys.map(k=>`<th>${esc(k)}</th>`).join("")}<th>Total</th><th>Solar</th><th>Netz</th>${hasCost?"<th>CHF</th>":""}</tr>`;
-  const body=list.map(x=>{const v=split(x);return `<tr><td>${MN[x.m]} ${x.y}${x.cur?" (laufend)":""}</td>${keys.map(k=>`<td>${x.d&&x.d.byKey[k]>0?fmt(x.d.byKey[k]):"–"}</td>`).join("")}<td><b>${x.d?fmt(sum(x)):"–"}</b></td><td>${v?fmt(v.s):"–"}</td><td>${v?fmt(v.g):"–"}</td>${hasCost?`<td>${v?fmt(costOf(v),2,2):"–"}</td>`:""}</tr>`}).join("");
-  const foot=`<tr><td><b>Total</b></td>${keys.map(k=>`<td><b>${fmt(tot[k])}</b></td>`).join("")}<td><b>${fmt(allKwh)}</b></td><td><b>${anySolar?fmt(totS):"–"}</b></td><td><b>${anySolar?fmt(totG):"–"}</b></td>${hasCost?`<td><b>${fmt(totCost,2,2)}</b></td>`:""}</tr>`;
-  out.innerHTML=`${tiles}${seg}<div style="margin-top:8px">${chart}</div>${legend?`<div class="legend">${legend}</div>`:""}${monthView==="solar"&&anySolar?'<div class="smallnote" style="margin-top:8px">Solaranteil geschätzt: Eigenverbrauchsanteil der Gesamtanlage im jeweiligen Monat (Solar-Manager).</div>':""}<details class="wcard"><summary>Tabelle anzeigen (kWh)</summary><div class="mtable"><table><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div></details>`;
+    return `<div class="mrow"><span>${label}</span><div class="mbar">${segs}</div><span class="mval"><b>${fmt(month)} kWh</b></span></div>`;
+  }).join("");
+  const legend=keys.map(k=>`<span><b style="background:${col(k)}"></b>${esc(k)} · ${fmt(tot[k])} kWh</span>`).join("");
+  const mh=x=>`${MN[x.m]} ${String(x.y).slice(2)}${x.cur?"*":""}`;
+  const head=`<tr><th>Key</th>${list.map(x=>`<th>${mh(x)}</th>`).join("")}<th>Total</th></tr>`;
+  const body=keys.map(k=>`<tr><td><b>${esc(k)}</b></td>${list.map(x=>`<td>${x.d&&x.d.byKey[k]>0?fmt(x.d.byKey[k]):"–"}</td>`).join("")}<td><b>${fmt(tot[k])}</b></td></tr>`).join("");
+  const foot=`<tr><td><b>Total</b></td>${list.map(x=>`<td><b>${x.d?fmt(sum(x)):"–"}</b></td>`).join("")}<td><b>${fmt(allKwh)}</b></td></tr>`;
+  out.innerHTML=`<div class="smallnote" style="margin-top:12px">Gesamt 6 Monate: <b>${fmt(allKwh)} kWh</b>${stand}</div><div style="margin-top:6px">${bars}</div><div class="legend">${legend}</div><details class="wcard"><summary>Tabelle anzeigen (kWh, * = laufender Monat)</summary><div class="mtable"><table><thead>${head}</thead><tbody>${body}</tbody><tfoot>${foot}</tfoot></table></div></details>`;
 }
-document.addEventListener("click",e=>{const b=e.target.closest("[data-mview]");if(b){monthView=b.dataset.mview;renderMonths()}});
+let monthsBusy=false;
+const dayKey=()=>`father_easee_monthly_day_${siteId}`,attemptKey=()=>`father_easee_monthly_try_${siteId}`;
+function autoMonths(){
+  if(monthsBusy||!siteId)return;
+  try{
+    if(localStorage.getItem(dayKey())===localDate())return;
+    if(Date.now()-Number(localStorage.getItem(attemptKey())||0)<1800000)return;
+  }catch{}
+  loadMonths(false);
+}
 async function loadMonths(force){
   const btn=$("monthLoad"),btn2=$("monthReload"),msg=$("monthMsg");
-  btn.disabled=btn2.disabled=true;
+  btn.disabled=btn2.disabled=true;monthsBusy=true;
   const failed=[];
   try{
     if(!siteId)throw new Error("Easee-Liegenschaft ist noch nicht geladen – bitte kurz warten.");
@@ -287,7 +266,7 @@ async function loadMonths(force){
     let i=0;
     for(const x of list){
       i++;
-      const c0=read(mKey(x));if(c0&&c0.solarTried&&!x.cur&&!force)continue;
+      if(read(mKey(x))&&!x.cur&&!force)continue;
       msg.className="msg";msg.textContent=`Lade ${MN[x.m]} ${x.y} (${i}/${list.length}) …`;
       try{
         const first=new Date(x.y,x.m,1),last=new Date(x.y,x.m+1,0),today=new Date(),end=last>today?today:last;
@@ -296,21 +275,15 @@ async function loadMonths(force){
         const {items,total}=parseReport(rep.fileBase64);
         const byKey={};
         items.forEach(it=>{byKey[it.key]=(byKey[it.key]||0)+it.kwh});
-        let rate=null;
-        try{
-          const to=x.cur?new Date():new Date(x.y,x.m+1,0,23,59,59);
-          const sr=await api("/api/solar-statistics?"+new URLSearchParams({from:isoOffset(first),to:isoOffset(to),accuracy:"low"}));
-          const sd=sr.data||{},sc=Number(sd.consumption),sv=Number(sd.selfConsumption);
-          if(Number.isFinite(sc)&&Number.isFinite(sv)&&sc>0)rate=Math.max(0,Math.min(1,sv/sc));
-        }catch(_){}
-        write(mKey(x),{byKey,total,rate,solarTried:true,at:Date.now()});
+        write(mKey(x),{byKey,total,at:Date.now()});
         renderMonths();
       }catch(e){failed.push(`${MN[x.m]} ${x.y}`)}
     }
+    try{localStorage.setItem(attemptKey(),String(Date.now()));if(!failed.length)localStorage.setItem(dayKey(),localDate())}catch{}
     if(failed.length){msg.className="msg error";msg.textContent=`Nicht ladbar: ${failed.join(", ")}.`}
-    else{msg.className="msg ok";msg.textContent="Monatswerte aktualisiert. Abgeschlossene Monate werden auf diesem Gerät gespeichert."}
+    else{msg.className="msg ok";msg.textContent="Monatswerte aktualisiert."}
   }catch(e){msg.className="msg error";msg.textContent=e.message}
-  finally{btn.disabled=btn2.disabled=false;renderMonths()}
+  finally{btn.disabled=btn2.disabled=false;monthsBusy=false;renderMonths()}
 }
 
 /* ---------- Live-Ansicht ---------- */
@@ -320,6 +293,7 @@ async function refresh(){
   try{
     if(!siteId){const sites=await api("/api/easee-sites");const first=(sites.sites||[])[0];siteId=String(first?.siteId||first?.id||"");if(!siteId)throw new Error("Keine Easee-Liegenschaft gefunden.")}
     if(!monthsShown){monthsShown=true;renderMonths()}
+    autoMonths();
     const result=await api("/api/easee-status?"+new URLSearchParams({siteId}));
     const chargers=Array.isArray(result.chargers)?result.chargers:[];
     lastCh=chargers[0]||null;
@@ -335,21 +309,12 @@ async function refresh(){
 function startApp(user){
   currentUser=user;
   $("authPanel").classList.toggle("hidden",!!user);$("appPanel").classList.toggle("hidden",!user);$("logout").classList.toggle("hidden",!user);
-  if(user){$("viewerUid").textContent=user.uid;loadPrices();refresh();if(timer)clearInterval(timer);timer=setInterval(refresh,20000)}
+  if(user){$("viewerUid").textContent=user.uid;refresh();if(timer)clearInterval(timer);timer=setInterval(refresh,20000)}
   else{if(timer)clearInterval(timer);timer=null;siteId="";monthsShown=false;solarCache=null;$("monthOut").innerHTML=""}
 }
 $("login").onclick=async()=>{try{$("authMsg").textContent="Anmeldung läuft …";await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){$("authMsg").className="msg error";$("authMsg").textContent=e.message}};
 $("register").onclick=async()=>{try{$("authMsg").textContent="Konto wird erstellt …";await createUserWithEmailAndPassword(auth,$("email").value.trim(),$("password").value)}catch(e){$("authMsg").className="msg error";$("authMsg").textContent=e.message}};
 $("logout").onclick=()=>signOut(auth);
-$("priceSave").onclick=async()=>{
-  const g=Number($("priceGrid").value||0),s=Number($("priceSolar").value||0),m=$("priceMsg");
-  if(!Number.isFinite(g)||!Number.isFinite(s)||g<0||s<0){m.className="msg error";m.textContent="Bitte gültige, nicht negative Werte eingeben.";return}
-  write(PRICE_KEY,{grid:g,solar:s});renderMonths();
-  m.className="msg";m.textContent="Wird gespeichert …";
-  try{await setDoc(doc(db,"easeePrices",currentUser.uid),{ownerUid:currentUser.uid,grid:g,solar:s,updatedAt:serverTimestamp()});m.className="msg ok";m.textContent="Gespeichert für alle deine Geräte."}
-  catch(e){m.className="msg error";m.textContent="Nur auf diesem Gerät gespeichert: "+e.message}
-  refresh();
-};
 $("monthLoad").onclick=()=>loadMonths(false);
 $("monthReload").onclick=()=>loadMonths(true);
 $("widgetLinkBtn").onclick=async()=>{const m=$("widgetMsg");try{if(!lastCh)throw new Error("Noch keine Ladestation geladen – bitte kurz warten.");m.className="msg";m.textContent="Link wird erstellt …";const soc=read(keyFor(lastCh));const body={siteId,chargerId:String(lastCh.id||""),...(soc&&Number.isFinite(Number(soc.startSoc))?{startSoc:soc.startSoc,lastEnergy:soc.lastEnergy}:{})};const d=await apiSend("/api/widget-token","POST",body);$("widgetLink").value=d.url;$("widgetOut").classList.remove("hidden");m.className="msg ok";m.textContent="Link erstellt. Er wird nur jetzt angezeigt – bitte kopieren."}catch(e){m.className="msg error";m.textContent=e.message}};
