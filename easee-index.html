@@ -61,7 +61,7 @@ html.widget .theme-btn#widgetBtn{background:linear-gradient(135deg,#35d982,#a0f1
 .mrow{display:grid;grid-template-columns:54px 1fr 124px;gap:10px;align-items:center;margin:8px 0;font-size:12px}.mrow b{text-align:right}
 .mbar{display:flex;height:22px;border-radius:8px;overflow:hidden;background:var(--track)}.mbar i{display:flex;align-items:center;justify-content:center;height:100%;overflow:hidden}.mbar i em{font-style:normal;font-size:10px;font-weight:800;color:#062014;white-space:nowrap}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:var(--muted2);margin-top:10px}.legend b{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
-.mtable{overflow:auto;margin-top:12px}.mtable table{width:100%;border-collapse:collapse;font-size:12px}.mtable th,.mtable td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--hair2);white-space:nowrap}.mtable th:first-child,.mtable td:first-child{text-align:left}.mtable th{color:var(--label);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.mtable{overflow:auto;margin-top:10px;border:1px solid var(--hair2);border-radius:14px;background:var(--panel);-webkit-overflow-scrolling:touch}.mtable table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;font-variant-numeric:tabular-nums}.mtable th,.mtable td{padding:9px 11px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--hair);font-weight:500}.mtable thead th{background:var(--panel2);color:var(--label);font-size:11px;font-weight:800;line-height:1.2;vertical-align:bottom}.mtable thead th small{display:block;font-size:9px;font-weight:700;color:var(--green);margin-top:2px}.mtable thead th:first-child,.mtable tbody th{position:sticky;left:0;z-index:1;text-align:left;box-shadow:1px 0 0 var(--hair2)}.mtable thead th:first-child{z-index:2}.mtable tbody th{background:var(--panel);color:var(--text);font-weight:750;min-width:104px}.mtable td.na{color:var(--note)}.mtable td.cur{background:color-mix(in srgb,var(--green) 8%,transparent)}.mtable td.tot,.mtable thead th.tot{background:var(--panel2);font-weight:850}.mtable tr.key td{font-weight:700}.mtable tr.sub th,.mtable tr.sub td{font-size:12px;color:var(--muted2);font-weight:500}.mtable tr.sub th{padding-left:28px}.mtable tr.sec td{text-align:left;background:var(--panel2);color:var(--label);font-size:11px;font-weight:800;padding:7px 11px}.mtable tr.sum th,.mtable tr.sum td{border-top:2px solid var(--line);font-weight:850}.mtable tbody tr:last-child>*{border-bottom:0}.kd{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;flex:none}.tbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.chip{border:1px solid var(--hair2);background:var(--tv-bg);color:var(--muted2);font:inherit;font-size:12px;font-weight:800;padding:7px 12px;border-radius:99px;cursor:pointer}.chip[aria-pressed=true]{background:var(--btn2-bg);color:var(--accent-text);border-color:var(--sub-line)}@media(max-width:600px){.mtable th,.mtable td{padding:8px 7px;font-size:12px}.mtable tbody th{min-width:84px}.mtable tr.sub th{padding-left:20px}}
 html.widget .solarbox,html.widget #priceCard{display:none!important}
 @media(max-width:600px){.solarbox{padding:10px;margin-top:8px;border-radius:13px}.price-grid{grid-template-columns:1fr 1fr}.price-grid .btn{grid-column:1/-1}.mrow{grid-template-columns:46px 1fr 104px;gap:7px}}
 .mval{text-align:right;line-height:1.25}.mval b{display:block}.mval small{display:block;color:var(--muted);font-size:10.5px;white-space:nowrap}
@@ -234,7 +234,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-save]");if
 function lastMonths(n){const out=[],now=new Date();for(let i=n-1;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);out.push({y:d.getFullYear(),m:d.getMonth(),cur:i===0})}return out}
 const mKey=x=>`father_easee_month_${siteId}_${x.y}-${p2(x.m+1)}`;
 const sumKeys=d=>Object.values(d.byKey||{}).reduce((a,v)=>a+Number(v||0),0);
-let monthView="chart";
+let monthView="chart",tableDetail=false;
+document.addEventListener("click",e=>{if(e.target.closest("[data-tdetail]")){tableDetail=!tableDetail;renderMonths()}});
 function updateMonthViewButtons(){
   const defs=[["toggleMonthChart","chart"],["toggleSolarChart","solar"],["toggleMonthTable","table"]];
   defs.forEach(([id,key])=>{const b=$(id);if(!b)return;const active=monthView===key;b.classList.toggle("secondary",!active);b.setAttribute("aria-pressed",String(active));});
@@ -284,21 +285,21 @@ function renderMonths(){
   const solarChart=anySolar
     ?`<div class="label" style="margin-top:18px">Solarstrom und Netzstrom · geschätzt</div><div style="margin-top:6px">${solarRows}</div><div class="legend"><span><b style="background:var(--green)"></b>Solarstrom · ${fmt(totS)} kWh${totS+totG>0?` (${fmt(totS/(totS+totG)*100,0,0)} %)`:""}</span><span><b style="background:#c9a765"></b>Netzstrom · ${fmt(totG)} kWh</span></div><div class="smallnote" style="margin-top:6px">Solaranteil geschätzt: Eigenverbrauchsanteil der Gesamtanlage im jeweiligen Monat (Solar-Manager).</div>`
     :`<div class="smallnote" style="margin-top:14px">Solar-/Netzanteil ist nicht verfügbar (Solar-Manager nicht verbunden oder keine Daten). Tippe auf «Alle neu laden», um es erneut zu versuchen.</div>`;
-  const mh=x=>`${MN[x.m]} ${String(x.y).slice(2)}${x.cur?"*":""}`;
-  const head=`<tr><th>Key</th>${list.map(x=>`<th>${mh(x)}</th>`).join("")}<th>Total</th></tr>`;
-  const row=(name,f,total,bold)=>`<tr><td>${bold?`<b>${name}</b>`:name}</td>${list.map(x=>{const t=f(x);return `<td>${bold?`<b>${t}</b>`:t}</td>`}).join("")}<td><b>${total}</b></td></tr>`;
+  const mh=x=>`<th>${MN[x.m]} ${String(x.y).slice(2)}${x.cur?"<small>laufend</small>":""}</th>`;
+  const head=`<tr><th>kWh</th>${list.map(mh).join("")}<th class="tot">Total</th></tr>`;
+  const dot=c=>`<span class="kd" style="background:${c}"></span>`;
+  const row=(name,f,total,cls)=>`<tr class="${cls||""}"><th scope="row">${name}</th>${list.map(x=>{const t=f(x);return `<td class="${x.cur?"cur ":""}${t==="–"?"na":""}">${t}</td>`}).join("")}<td class="tot">${total}</td></tr>`;
+  const sec=t=>`<tr class="sec"><td colspan="${list.length+2}">${t}</td></tr>`;
   const keyRows=keys.map(k=>{
-    const totalRow=row(`<b>${esc(k)}</b>`,x=>x.d&&x.d.byKey[k]>0?fmt(x.d.byKey[k]):"–",fmt(tot[k]),false);
-    if(!anySolar)return totalRow;
-    const personSplit=(x)=>{const monthTotal=sum(x),personKwh=Number(x.d?.byKey?.[k]||0),v=split(x);return v&&monthTotal>0?{s:personKwh*v.s/monthTotal,g:personKwh*v.g/monthTotal}:null};
-    const solarPerson=row(`↳ ${esc(k)} · Solar`,x=>personSplit(x)?fmt(personSplit(x).s):"–",fmt(list.reduce((a,x)=>a+(personSplit(x)?.s||0),0)),false);
-    const gridPerson=row(`↳ ${esc(k)} · Netz`,x=>personSplit(x)?fmt(personSplit(x).g):"–",fmt(list.reduce((a,x)=>a+(personSplit(x)?.g||0),0)),false);
-    return totalRow+solarPerson+gridPerson;
+    const base=row(dot(col(k))+esc(k),x=>x.d&&x.d.byKey[k]>0?fmt(x.d.byKey[k]):"–",fmt(tot[k]),"key");
+    if(!anySolar||!tableDetail)return base;
+    const ps=x=>{const mt=sum(x),pk=Number(x.d?.byKey?.[k]||0),v=split(x);return v&&mt>0?{s:pk*v.s/mt,g:pk*v.g/mt}:null};
+    return base+row("Solar",x=>ps(x)?fmt(ps(x).s):"–",fmt(list.reduce((a,x)=>a+(ps(x)?.s||0),0)),"sub")+row("Netz",x=>ps(x)?fmt(ps(x).g):"–",fmt(list.reduce((a,x)=>a+(ps(x)?.g||0),0)),"sub");
   }).join("");
-  const sumRow=row("Total",x=>x.d?fmt(sum(x)):"–",fmt(allKwh),true);
-  const extra=anySolar?row("Solar gesamt",x=>split(x)?fmt(split(x).s):"–",fmt(totS),false)+row("Netz gesamt",x=>split(x)?fmt(split(x).g):"–",fmt(totG),false)+(hasCost?row("CHF gesamt",x=>split(x)?fmt(costOf(split(x)),2,2):"–",fmt(totCost,2,2),false):""):"";
+  const sumRow=row("Total",x=>x.d?fmt(sum(x)):"–",fmt(allKwh),"sum");
+  const extra=anySolar?sec("Herkunft des Stroms")+row(dot("var(--green)")+"Solar",x=>split(x)?fmt(split(x).s):"–",fmt(totS))+row(dot("#c9a765")+"Netz",x=>split(x)?fmt(split(x).g):"–",fmt(totG))+(hasCost?sec("Kosten")+row("CHF",x=>split(x)?fmt(costOf(split(x)),2,2):"–",fmt(totCost,2,2),"sum"):""):"";
   const monthChartHtml=`<div class="label" style="margin-top:10px">Geladen pro Monat</div><div style="margin-top:6px">${bars}</div><div class="legend">${legend}</div>`;
-  const tableHtml=`<div class="wcard"><div class="label">Tabelle (kWh, * = laufender Monat)</div><div class="smallnote">Solar- und Netzanteil je Key sind proportional zum geschätzten Monatsanteil der Gesamtanlage aufgeteilt.</div><div class="mtable"><table><thead>${head}</thead><tbody>${keyRows}${sumRow}${extra}</tbody></table></div></div>`;
+  const tableHtml=`<div style="margin-top:10px"><div class="tbar"><div class="label">Geladene kWh pro Monat</div>${anySolar?`<button type="button" class="chip" data-tdetail aria-pressed="${tableDetail}">Solar/Netz je Key ${tableDetail?"ausblenden":"anzeigen"}</button>`:""}</div><div class="mtable"><table><thead>${head}</thead><tbody>${keyRows}${sumRow}${extra}</tbody></table></div><div class="smallnote" style="margin-top:8px">Solar- und Netzanteil sind geschätzt und proportional auf die Keys verteilt.</div></div>`;
   const viewContent=monthView==="chart"?monthChartHtml:monthView==="solar"?solarChart:tableHtml;
   out.innerHTML=`<div class="smallnote" style="margin-top:12px">Gesamt 6 Monate: <b>${fmt(allKwh)} kWh</b>${stand}</div>${viewContent}`;
 }
