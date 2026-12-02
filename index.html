@@ -162,11 +162,6 @@ footer.site a.fl:hover{color:#e8d6ad}
 .alert{border-left:4px solid #c9a765}.alert.error{border-left-color:#a33c2c}
 tfoot th{color:#24715e}
 
-/* Easee-SOC prominent and full-width at the top of the dashboard */
-#panel-dashboard>#easeeLiveCard{width:100%;box-sizing:border-box;margin-top:0!important;margin-bottom:18px}
-#easeeLiveList{display:grid;grid-template-columns:minmax(0,1fr);width:100%;gap:14px}
-#easeeLiveList>.metric{width:100%;box-sizing:border-box}
-
 </style>
 </head>
 <body>
@@ -206,24 +201,6 @@ tfoot th{color:#24715e}
     <button class="tab active" data-tab="dashboard">Dashboard</button><button class="tab" data-tab="properties">Liegenschaften</button><button class="tab" data-tab="customers">Bezüger & Zähler</button><button class="tab" data-tab="import">Smart-me-Import</button><button class="tab" data-tab="easee">Easee-Import</button><button class="tab" data-tab="tariffs">Tarife</button><button class="tab" data-tab="invoices">Rechnungsregister</button><button class="tab" data-tab="solar">Solar-Manager</button>
   </nav>
   <section class="panel active" id="panel-dashboard">
-    <div class="card" id="easeeLiveCard" style="margin-top:15px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
-        <div><h3>Easee · Aktuelle Ladevorgänge</h3><p class="muted small">Live-Status deiner verbundenen Ladestationen.</p></div><button class="btn alt" id="refreshEaseeLiveBtn" type="button">Jetzt aktualisieren</button>
-      </div>
-      <div id="easeeLiveMessage" class="alert">Easee-Livedaten werden geladen …</div>
-      <div id="easeeLiveList" class="grid"></div>
-      <div class="card" style="margin-top:14px;box-shadow:none">
-        <h3>Heute geladen · Elektroauto</h3>
-        <div class="solar-metrics">
-          <div class="solar-metric"><span>Gesamt geladen</span><b id="easeeTodayTotal">–</b><small>heute geladen</small></div>
-          <div class="solar-metric"><span>Davon Solarstrom</span><b id="easeeTodaySolar">–</b><small id="easeeTodaySolarPct">geschätzt</small></div>
-          <div class="solar-metric"><span>Davon Netzstrom</span><b id="easeeTodayGrid">–</b><small id="easeeTodayGridPct">geschätzt</small></div>
-        </div>
-        <div id="easeeTodayMessage" class="small muted" style="margin-top:9px">Tageswerte werden geladen …</div>
-      </div>
-      <div id="easeeLiveUpdated" class="small muted" style="margin-top:9px"></div>
-    </div>
-
     <div class="grid"><div class="metric"><span>Liegenschaften</span><b id="mProperties">0</b></div><div class="metric"><span>Bezüger / Zähler</span><b id="mCustomers">0</b></div><div class="metric"><span>Importierte Quartale</span><b id="mImports">0</b></div></div>
     <div class="card" style="margin-top:15px">
       <h3>Solar-Dashboard</h3><p class="muted small">Solarstromanteil, finanzielle Ersparnis und Kennzahlen der gesamten Anlage.</p>
@@ -331,7 +308,6 @@ const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 let currentUser = null, properties = [], customers = [], imports = [], pendingImport = null;
 let easeeImports = [], easeeMappings = {};
-let easeeLiveTimer = null, easeeLiveSiteId = "", easeeTodaySolarCache = null;
 let invoices = [], invoicesError = "", draftInvoices = [], draftMeta = null;
 let parsedFiles = [];
 
@@ -373,167 +349,6 @@ async function easeeApiRequest(path, method="GET", body=null) {
   if(!response.ok) throw new Error(data.error||"Easee-Anfrage fehlgeschlagen.");
   return data;
 }
-function localIsoWithOffset(date) {
-  const pad=n=>String(n).padStart(2,"0");
-  const offset=-date.getTimezoneOffset();
-  const sign=offset>=0?"+":"-";
-  return `${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}${sign}${pad(Math.floor(Math.abs(offset)/60))}:${pad(Math.abs(offset)%60)}`;
-}
-function localDayRange() {
-  const now=new Date(), from=new Date(now.getFullYear(),now.getMonth(),now.getDate(),0,0,0), to=now;
-  return {from:localIsoWithOffset(from),to:localIsoWithOffset(to),date:`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}-${String(now.getDate()).padStart(2,"0")}`};
-}
-function easeeSocStorageKey(ch) {
-  const id = ch.id || ch.chargerId || ch.serialNumber || ch.name || "easee-charger";
-  return `easee_soc_${easeeLiveSiteId}_${String(id).replace(/[^a-zA-Z0-9_-]/g,"_")}`;
-}
-function readEaseeSoc(key) {
-  try { const raw=localStorage.getItem(key); return raw?JSON.parse(raw):null; } catch (_) { return null; }
-}
-document.addEventListener("click", e => {
-  const btn=e.target.closest("[data-save-soc]");
-  if(!btn) return;
-  const key=btn.dataset.saveSoc, input=$("soc-input-"+key), value=Number(input?.value);
-  if(!input || input.value.trim()==="" || !Number.isFinite(value) || value<0 || value>100) {
-    alert("Bitte einen Batteriestand zwischen 0 und 100 % eingeben."); return;
-  }
-  const energy=Number(btn.dataset.energy||0);
-  localStorage.setItem(key,JSON.stringify({startSoc:value,baseEnergy:energy,lastEnergy:energy,savedAt:Date.now()}));
-  refreshEaseeLiveDashboard();
-});
-
-async function refreshEaseeLiveDashboard() {
-  const message = $("easeeLiveMessage"), list = $("easeeLiveList"), updated = $("easeeLiveUpdated");
-  if (!currentUser) return;
-  message.className = "alert";
-  message.textContent = "Easee-Livedaten werden abgefragt …";
-  try {
-    if (!easeeLiveSiteId) {
-      const connection = await easeeApiRequest("/api/easee-connection");
-      if (!connection.connected) {
-        list.innerHTML = "";
-        message.textContent = "Noch keine Easee-Verbindung eingerichtet. Verbinde dein Easee-Konto im Bereich «Easee-Import».";
-        updated.textContent = "";
-        return;
-      }
-      const sites = await easeeApiRequest("/api/easee-sites");
-      const firstSite = (sites.sites || [])[0];
-      easeeLiveSiteId = String(firstSite?.siteId || firstSite?.id || "");
-      if (!easeeLiveSiteId) throw new Error("Es wurde keine Easee-Liegenschaft gefunden.");
-    }
-    const result = await easeeApiRequest("/api/easee-status?" + new URLSearchParams({siteId:easeeLiveSiteId}));
-    const chargers = Array.isArray(result.chargers) ? result.chargers : [];
-    if (!chargers.length) {
-      list.innerHTML = "";
-      message.className = "alert";
-      message.textContent = "Für diese Easee-Site wurden keine Ladestationen gefunden.";
-    } else {
-      list.innerHTML = chargers.map(ch => {
-        const power = Number(ch.totalPower || 0), energy = Number(ch.sessionEnergy || 0);
-        const charging = power > 0.05;
-        const status = charging ? "Lädt gerade" : (ch.isOnline ? "Online · keine Ladung" : "Nicht verbunden");
-        const socKey = easeeSocStorageKey(ch);
-        let socData = readEaseeSoc(socKey);
-        // Eine neue Sitzung erkennen, wenn der Easee-Sitzungszähler zurückspringt.
-        if (socData && Number.isFinite(Number(socData.lastEnergy)) && energy + 0.05 < Number(socData.lastEnergy)) {
-          localStorage.removeItem(socKey);
-          socData = null;
-        }
-        if (socData && charging) {
-          socData.lastEnergy = energy;
-          localStorage.setItem(socKey, JSON.stringify(socData));
-        }
-        const estimatedSoc = socData && charging ? Math.min(100, Math.max(0, socData.startSoc + Math.max(0, energy - socData.baseEnergy) * 0.90 / 62 * 100)) : null;
-        const estimatedRange = estimatedSoc === null ? null : Math.round((estimatedSoc / 100 * 62 / 18) * 100);
-        return `<div class="metric" style="padding:18px;border-radius:18px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.65">Easee-Ladestation</div><div style="font-size:19px;font-weight:750;margin-top:3px">${esc(ch.name || "Ladestation")}</div></div><span style="display:inline-flex;align-items:center;gap:7px;padding:7px 11px;border-radius:999px;background:${charging?'rgba(22,163,74,.12)':'rgba(120,120,120,.12)'};color:${charging?'#16a34a':'inherit'};font-size:12px;font-weight:700"><span style="width:7px;height:7px;border-radius:50%;background:${charging?'#16a34a':'#929292'}"></span>${status}</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px"><div style="padding:12px;border-radius:13px;background:var(--surface-2,rgba(127,127,127,.08))"><small class="muted">Aktuelle Leistung</small><div style="font-size:21px;font-weight:750;margin-top:3px">${power.toLocaleString("de-CH",{minimumFractionDigits:1,maximumFractionDigits:2})} <small style="font-size:12px">kW</small></div></div><div style="padding:12px;border-radius:13px;background:var(--surface-2,rgba(127,127,127,.08))"><small class="muted">Geladen in dieser Sitzung</small><div style="font-size:21px;font-weight:750;margin-top:3px">${energy.toLocaleString("de-CH",{minimumFractionDigits:2,maximumFractionDigits:2})} <small style="font-size:12px">kWh</small></div></div></div><div style="margin-top:15px;padding:16px;border-radius:16px;background:linear-gradient(135deg,rgba(22,163,74,.12),rgba(59,130,246,.08));border:1px solid rgba(22,163,74,.18)"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><div style="font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7">Batteriestand · geschätzt</div><div style="font-size:34px;line-height:1.15;font-weight:800;letter-spacing:-1px;margin-top:5px">${estimatedSoc===null?'–':estimatedSoc.toLocaleString("de-CH",{maximumFractionDigits:1})+' %'}</div><div class="muted" style="font-size:12px;margin-top:4px">${estimatedSoc===null?'Startwert eingeben, um den SOC zu berechnen':'Wird während der Ladung automatisch aktualisiert'}</div></div><div style="width:54px;height:72px;border:3px solid ${estimatedSoc===null?'#9ca3af':'#16a34a'};border-radius:10px;padding:4px;position:relative;box-sizing:border-box;flex:none"><div style="position:absolute;top:-7px;left:17px;width:14px;height:5px;border-radius:3px 3px 0 0;background:${estimatedSoc===null?'#9ca3af':'#16a34a'}"></div><div style="position:absolute;bottom:4px;left:4px;right:4px;height:${estimatedSoc===null?0:estimatedSoc}%;max-height:calc(100% - 8px);border-radius:4px;background:linear-gradient(0deg,#16a34a,#86efac)"></div></div></div><div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding:13px 15px;border-radius:13px;background:rgba(59,130,246,.09);border:1px solid rgba(59,130,246,.16)"><div><div style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.7">Geschätzte Reichweite</div><div style="font-size:27px;font-weight:800;line-height:1.2;margin-top:3px">${estimatedRange===null?'–':estimatedRange.toLocaleString("de-CH")+' km'}</div></div><div class="muted" style="font-size:11px;max-width:220px">Berechnet mit 18 kWh/100 km und 62-kWh-Batterie</div></div><div style="height:10px;background:rgba(120,120,120,.2);border-radius:20px;overflow:hidden;margin-top:13px"><div style="height:100%;width:${estimatedSoc===null?0:estimatedSoc}%;background:linear-gradient(90deg,#16a34a,#86efac);border-radius:20px;transition:width .5s"></div></div><div style="display:flex;justify-content:space-between;font-size:11px;opacity:.65;margin-top:5px"><span>0 %</span><span>100 %</span></div><div style="display:flex;gap:9px;align-items:end;flex-wrap:wrap;margin-top:15px"><label style="flex:1;min-width:145px;font-size:12px;font-weight:650">Batteriestand beim Start (%)<input type="number" min="0" max="100" step="1" id="soc-input-${esc(socKey)}" value="${socData?esc(socData.startSoc):""}" placeholder="z. B. 35" style="width:100%;margin-top:6px;padding:11px 12px;border-radius:10px;font-size:16px"></label><button type="button" class="btn" style="min-height:42px;border-radius:10px" data-save-soc="${esc(socKey)}" data-charger="${esc(ch.name||"Ladestation")}" data-energy="${energy}">Startwert speichern</button></div><small class="muted" style="display:block;margin-top:10px">Rechnung mit 62 kWh und ca. 90 % Ladeeffizienz · Näherungswert</small></div>${ch.observationError?`<small class="muted">${esc(ch.observationError)}</small>`:""}</div>`;
-      }).join("");
-      const active = chargers.filter(ch => Number(ch.totalPower || 0) > 0.05).length;
-      message.className = "alert ok";
-      message.textContent = active ? `${active} Ladestation(en) laden aktuell.` : "Aktuell wird an keiner Easee-Ladestation geladen.";
-    }
-    await refreshEaseeToday(chargers);
-    updated.textContent = "Automatisch aktualisiert: " + new Date().toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
-  } catch (e) {
-    message.className = "alert error";
-    message.textContent = "Easee-Livedaten konnten nicht geladen werden: " + e.message;
-    list.innerHTML = "";
-    $("easeeTodayMessage").textContent = "Tageswerte derzeit nicht verfügbar.";
-  }
-}
-async function refreshEaseeToday(chargers) {
-  const info=$("easeeTodayMessage");
-  try {
-    const range=localDayRange();
-    // Den bereits im funktionierenden Worker vorhandenen Export-Endpunkt verwenden.
-    const daily=await easeeApiRequest("/api/easee-export?"+new URLSearchParams({siteId:easeeLiveSiteId,from:range.date,to:range.date}));
-    if(!daily.fileBase64) throw new Error("Easee hat für heute keine Excel-Datei zurückgegeben.");
-    if(!window.XLSX) throw new Error("Excel-Bibliothek konnte nicht geladen werden.");
-    const dailyBytes=Uint8Array.from(atob(daily.fileBase64),c=>c.charCodeAt(0));
-    const dailyWb=XLSX.read(dailyBytes,{type:"array",cellDates:false});
-    const dailyWs=dailyWb.Sheets[dailyWb.SheetNames[0]];
-    const rows=XLSX.utils.sheet_to_json(dailyWs,{header:1,raw:false,defval:""});
-    const headerIndex=rows.findIndex(r=>r.some(v=>String(v).trim()==="User")&&r.some(v=>String(v).trim()==="Easee Key"));
-    if(headerIndex<0) throw new Error("Der Easee-Bericht enthält keine erwarteten Spalten User und Easee Key.");
-    const headers=rows[headerIndex].map(v=>String(v).trim());
-    const energyCol=headers.indexOf("Energy (kWh)");
-    if(energyCol<0) throw new Error("Spalte Energy (kWh) fehlt im Easee-Bericht.");
-    const parseNumber=value=>{
-      let v=String(value??"").trim().replace(/[\s\u00a0']/g,"");
-      if(!v) return NaN;
-      if(v.includes(",")) v=v.replace(/\./g,"").replace(",",".");
-      return Number(v);
-    };
-    // Dieselbe Kontrollsumme und Spaltenlogik verwenden wie beim bestehenden Easee-Import.
-    const totalRow=rows.find(r=>String(r[0]??"").trim()==="Total Energy (kWh):");
-    let total=totalRow?parseNumber(totalRow[1]):NaN;
-    if(!Number.isFinite(total)) {
-      total=rows.slice(headerIndex+1).reduce((sum,row)=>{
-        const key=String(row[headers.indexOf("Easee Key")]??"").trim();
-        const kwh=parseNumber(row[energyCol]);
-        return sum+(key&&Number.isFinite(kwh)&&kwh>0?kwh:0);
-      },0);
-    }
-    let usedLiveSessionFallback = false;
-    if(!Number.isFinite(total)||total<=0) {
-      // Easee exportiert laufende Ladevorgänge teils erst nach deren Abschluss.
-      // Wenn der Tagesbericht noch leer ist, wenigstens die aktuell laufenden
-      // Sitzungen aus dem Live-Status anzeigen (vorläufiger Tageswert).
-      const liveSessionKwh = (Array.isArray(chargers) ? chargers : []).reduce((sum, ch) => {
-        const power = Number(ch?.totalPower || 0);
-        const energy = Number(ch?.sessionEnergy || 0);
-        return sum + (power > 0.05 && Number.isFinite(energy) && energy > 0 ? energy : 0);
-      }, 0);
-      if (liveSessionKwh > 0) {
-        total = liveSessionKwh;
-        usedLiveSessionFallback = true;
-      } else {
-        throw new Error("Easee hat für heute noch keine abgeschlossenen Ladevorgänge gemeldet und es läuft aktuell keine Ladung mit auslesbarem Verbrauch.");
-      }
-    }
-
-    let solarSnapshot=easeeTodaySolarCache;
-    if(!solarSnapshot||solarSnapshot.date!==range.date||Date.now()-solarSnapshot.savedAt>5*60*1000) {
-      const solarResult=await solarDataRequest("/api/solar-statistics?"+new URLSearchParams({from:range.from,to:range.to,accuracy:"low"}).toString());
-      const d=solarResult.data||{};
-      const consumption=Number(d.consumption), selfUse=Number(d.selfConsumption);
-      if(!Number.isFinite(consumption)||!Number.isFinite(selfUse)||consumption<=0) throw new Error("Solar-Manager liefert für heute noch keine gültigen Verbrauchs- und Eigenverbrauchswerte.");
-      solarSnapshot={date:range.date,consumption:consumption/1000,selfUse:selfUse/1000,savedAt:Date.now()};
-      easeeTodaySolarCache=solarSnapshot;
-    }
-    const solarRate=Math.max(0,Math.min(1,solarSnapshot.selfUse/solarSnapshot.consumption));
-    const solar=total*solarRate, grid=total-solar;
-    $("easeeTodayTotal").textContent=fmtKwh(total);
-    $("easeeTodaySolar").textContent=fmtKwh(solar);
-    $("easeeTodayGrid").textContent=fmtKwh(grid);
-    $("easeeTodaySolarPct").textContent=`${fmtPct(solarRate*100)} · geschätzt`;
-    $("easeeTodayGridPct").textContent=`${fmtPct((1-solarRate)*100)} · geschätzt`;
-    info.textContent=`Stand ${new Date().toLocaleTimeString("de-CH",{hour:"2-digit",minute:"2-digit"})}. ${usedLiveSessionFallback ? "Vorläufiger Wert aus der aktuell laufenden Ladung; abgeschlossene Tagesvorgänge sind im Easee-Bericht noch nicht enthalten." : "Tageswert aus dem Easee-Bericht."} Solar-/Netzanteil wird anhand des heutigen Eigenverbrauchsanteils der Gesamtanlage näherungsweise auf den Easee-Ladeverbrauch verteilt.`;
-  } catch(e) {
-    ["easeeTodayTotal","easeeTodaySolar","easeeTodayGrid"].forEach(id=>$(id).textContent="–");
-    info.textContent="Tageswerte nicht verfügbar: "+e.message;
-  }
-}
-
 function quarterDates(period) {
   const m=String(period||"").match(/^(\d{4}) Q([1-4])$/i);
   if(!m) throw new Error("Der Abrechnungszeitraum ist ungültig.");
@@ -667,11 +482,6 @@ async function loadAll() {
   catch(e){ invoices=[]; invoicesError=e.message; }
   renderAll();
   loadEaseeConnection().catch(()=>{});
-  refreshEaseeLiveDashboard();
-  if (easeeLiveTimer) clearInterval(easeeLiveTimer);
-  easeeLiveTimer = setInterval(() => {
-    if (currentUser && !document.hidden) refreshEaseeLiveDashboard();
-  }, 60000);
 }
 function periodValue(period) {
   const m=String(period||"").match(/(\d{4}).*?Q([1-4])/i);
@@ -742,11 +552,6 @@ onAuthStateChanged(auth,async user=>{
     user._trialLeft=t.paid?null:t.left;
   }
   currentUser=user;
-  if (!user) {
-    if (easeeLiveTimer) clearInterval(easeeLiveTimer);
-    easeeLiveTimer = null;
-    easeeLiveSiteId = "";
-  }
   $("loginView").classList.toggle("hidden",!!user);
   $("appView").classList.toggle("hidden",!user);
   if(!user) return;
@@ -972,10 +777,8 @@ async function autoImportEaseeForPeriod(propertyId, period) {
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t===b));
   document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("active",p.id==="panel-"+b.dataset.tab));
-  if (b.dataset.tab === "dashboard") refreshEaseeLiveDashboard();
 });
 
-$("refreshEaseeLiveBtn").onclick=refreshEaseeLiveDashboard;
 $("refreshSolarDashboardBtn").onclick=async()=>{try{await loadSolarDashboard();}catch(e){$("solarDashMessage").className="alert error";$("solarDashMessage").textContent=e.message;}};
 $("solarDashPeriod").onchange=restoreSolarDashboard;
 $("saveSolarConnectionBtn").onclick=async()=>{try{await saveSolarConnection();}catch(e){$("solarConnectionMessage").textContent=e.message;}};
