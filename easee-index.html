@@ -432,7 +432,7 @@ async function refresh(){
     const active=chargers.filter(ch=>Number(ch.totalPower||0)>.05).length;
     $("liveMsg").className="msg ok";
     const cars=chargers.map(carState),connected=cars.filter(c=>c===true).length;
-    const carText=connected?(chargers.length>1?` ${connected} Fahrzeug(e) verbunden.`:" Ein Fahrzeug ist verbunden."):cars.length&&cars.every(c=>c===false)?" Kein Fahrzeug verbunden.":"";
+    const carText=connected?(chargers.length>1?` ${connected} Fahrzeug(e) verbunden.`:" Ein Fahrzeug ist verbunden."):cars.length&&cars.every(c=>c===false)?" Kein Fahrzeug verbunden.":chargers.length?" Fahrzeugstatus unbekannt (erhaltene Felder: "+Object.entries(chargers[0]).map(([k,v])=>/mode/i.test(k)?k+"="+v:k).join(", ")+").":"";
     $("liveMsg").textContent=active?`${active} Ladestation(en) laden aktuell.`:"Aktuell wird an keiner Easee-Ladestation geladen."+carText;
     $("updated").textContent="Zuletzt aktualisiert: "+new Date().toLocaleTimeString('de-CH');
   }catch(e){$("liveMsg").className="msg error";$("liveMsg").textContent=e.message;$("stations").innerHTML=""}
