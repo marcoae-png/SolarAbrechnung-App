@@ -363,7 +363,10 @@ function findPv(o,path="",out=[]){
   if(typeof o==="object")Object.keys(o).forEach(k=>findPv(o[k],path?path+"."+k:k,out));
   return out;
 }
+let solarLast=0;
 async function loadSolarNow(){
+  if(Date.now()-solarLast<60000)return;
+  solarLast=Date.now();
   try{
     const d=await api("/api/solar-live");
     const o=d.data||d;
@@ -374,7 +377,7 @@ async function loadSolarNow(){
     if(!hit)throw new Error("Feld fehlt: "+(Object.keys(o||{}).join(", ")||"leer"));
     const v=hit[1];
     solarNow={kw:Math.max(0,Math.abs(v)>=100?v/1000:v),key:hit[0]};
-  }catch(e){solarNow={kw:0,err:String(e.message||e)}}
+  }catch(e){if(!(solarNow&&!solarNow.err))solarNow={kw:0,err:String(e.message||e)}}
   const el=$("sunBox");if(el)el.outerHTML=sunHtml();
 }
 
