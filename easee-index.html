@@ -186,7 +186,7 @@ async function refreshToday(chargers){
     $("todayTotal").textContent=Number.isFinite(total)&&total>0?fmt(total)+" kWh":"0 kWh";
     $("todayLive").textContent=fmt(live)+" kWh";
     $("todaySessions").textContent=String(items.length);
-    todayItems=items;$("todayWho").innerHTML=todayWhoHtml(items);
+    todayItems=items;whoDetect(items,live>0||chargers.some(c=>Number(c.totalPower||0)>.05));$("todayWho").innerHTML=todayWhoHtml(items);
     showMsg();
   }catch(e){
     $("todayTotal").textContent=live>0?fmt(live)+" kWh":"–";
@@ -238,10 +238,41 @@ function carState(ch){
   return [2,3,4,6,7].includes(m)?true:null;
 }
 
+/* ---------- Wer lädt gerade? ---------- */
+const WHO_KEY="father_easee_who";
+let whoBase=null;
+function whoNames(){
+  const n=keyOrder();todayItems.forEach(x=>{if(!n.includes(x.key))n.push(x.key)});
+  return n.length?n:["Marco","Werner & Anita"];
+}
+function whoHtml(){
+  const names=whoNames(),name=(read(WHO_KEY)||{}).name,i=names.indexOf(name);
+  const c=i<0?"var(--dot)":COLORS[i%COLORS.length];
+  const look=i<0?"":`border-color:${c};background:${c}22;`;
+  return `<button type="button" id="whoBadge" class="status" data-who style="font-family:inherit;cursor:pointer;${look}" title="Antippen, um den Namen zu wählen"><i class="dot" style="background:${c}"></i>${esc(name||"Wer lädt?")}</button>`;
+}
+/* Der Name, dessen kWh im Tagesbericht während der Ladung steigen */
+function whoDetect(items,charging){
+  if(!charging){whoBase=null;return}
+  const by={};items.forEach(x=>{by[x.key]=(by[x.key]||0)+x.kwh});
+  if(!whoBase){whoBase=by;return}
+  const up=Object.keys(by).filter(k=>by[k]>(whoBase[k]||0)+.05);
+  if(up.length===1&&!(read(WHO_KEY)||{}).manual)write(WHO_KEY,{name:up[0]});
+  if(up.length)whoBase=by;
+  const el=$("whoBadge");if(el)el.outerHTML=whoHtml();
+}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-who]");if(!b)return;
+  const names=whoNames(),i=names.indexOf((read(WHO_KEY)||{}).name),next=names[i+1];
+  write(WHO_KEY,next?{name:next,manual:true}:null);
+  b.outerHTML=whoHtml();
+});
+
 /* ---------- Ladestation-Karte ---------- */
 function cardHtml(ch){
   const power=Number(ch.totalPower||0),energy=Number(ch.sessionEnergy||0),charging=power>.05;
   const car=carState(ch);
+  if(!charging){write(WHO_KEY,null);whoBase=null}
   const status=charging?"Lädt gerade":!ch.isOnline?"Nicht verbunden":car===true?"Eingesteckt":car===false?"Kein Fahrzeug":"Online · keine Ladung";
   const key=keyFor(ch),lk=learnKeyOf(key);
   let soc=read(key);
@@ -254,7 +285,7 @@ function cardHtml(ch){
   const range=estimated===null?null:Math.round(estimated/100*BATT/cons*100);
   const odoVal=soc&&isNum(L.sessionOdo)&&L.sessionStartSoc===Number(soc.startSoc)?L.sessionOdo:"";
   const consNote=n?`Verbrauch gelernt: ${fmt(cons,1,1)} kWh/100 km (aus ${n} Fahrt${n===1?"":"en"}).`:`Verbrauch: ${fmt(cons,0,1)} kWh/100 km (Standard). Mit Kilometerstand lernt die App den echten Verbrauch.`;
-  return `<article class="card" style="margin:16px 0 0;padding:18px"><div class="station-head"><div><div class="label">Easee-Ladestation</div><div class="station-name">${esc(ch.name||"Ladestation")}</div></div><span class="status ${charging?'on blink':!ch.isOnline?'':car===true?'on':car===false?'nocar':''}"><i class="dot"></i>${status}</span></div><div class="metrics"><div class="metric"><small>Aktuelle Leistung</small><strong>${fmt(power,1,2)} <small>kW</small></strong></div><div class="metric"><small>Geladen in dieser Sitzung</small><strong>${fmt(energy,2,2)} <small>kWh</small></strong></div></div><div class="soc"><div class="socrow"><div><div class="label">Batteriestand · geschätzt</div><div class="big">${estimated===null?'–':fmt(estimated,0,1)+' %'}</div>${estimated===null?'<div class="smallnote">Startwert eingeben – auch nach Ladebeginn möglich</div>':''}</div>${sunHtml()}<div class="batt ${batteryClass(estimated)} ${charging?'chg':''}" role="img" aria-label="Batteriestand ${estimated===null?'unbekannt':Math.round(estimated)+' Prozent'}"><div class="batt-body"><div class="batt-fill" style="width:${estimated===null?0:estimated}%"></div><svg class="batt-bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 2 5 13.4h5.6L9.8 22 19 10.2h-5.7z"/></svg></div><div class="batt-nub"></div></div></div><div class="range"><div><div class="label">Geschätzte Reichweite</div><strong>${range===null?'–':fmt(range,0,0)+' km'}</strong></div><span class="smallnote">62-kWh-Batterie<br>${fmt(cons,0,1)} kWh / 100 km${n?' (gelernt)':''}</span></div><div class="entry"><div class="field"><label for="soc-${esc(key)}">Start-Batteriestand bei Ladebeginn (%)</label><input id="soc-${esc(key)}" type="number" min="0" max="100" step="1" placeholder="z. B. 35" value="${soc?esc(soc.startSoc):''}"></div><div class="field"><label for="odo-${esc(key)}">Kilometerstand (optional)</label><input id="odo-${esc(key)}" type="number" min="0" step="1" inputmode="numeric" placeholder="z. B. 48250" value="${esc(odoVal)}"></div><button class="btn" data-save="${esc(key)}" data-energy="${energy}" data-charger="${esc(ch.id||'')}">Startwert speichern</button></div></div>${ch.observationError?`<p class="msg">${esc(ch.observationError)}</p>`:''}</article>`;
+  return `<article class="card" style="margin:16px 0 0;padding:18px"><div class="station-head"><div><div class="label">Easee-Ladestation</div><div class="station-name">${esc(ch.name||"Ladestation")}</div></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto"><span class="status ${charging?'on blink':!ch.isOnline?'':car===true?'on':car===false?'nocar':''}"><i class="dot"></i>${status}</span>${charging?whoHtml():''}</div></div><div class="metrics"><div class="metric"><small>Aktuelle Leistung</small><strong>${fmt(power,1,2)} <small>kW</small></strong></div><div class="metric"><small>Geladen in dieser Sitzung</small><strong>${fmt(energy,2,2)} <small>kWh</small></strong></div></div><div class="soc"><div class="socrow"><div><div class="label">Batteriestand · geschätzt</div><div class="big">${estimated===null?'–':fmt(estimated,0,1)+' %'}</div>${estimated===null?'<div class="smallnote">Startwert eingeben – auch nach Ladebeginn möglich</div>':''}</div>${sunHtml()}<div class="batt ${batteryClass(estimated)} ${charging?'chg':''}" role="img" aria-label="Batteriestand ${estimated===null?'unbekannt':Math.round(estimated)+' Prozent'}"><div class="batt-body"><div class="batt-fill" style="width:${estimated===null?0:estimated}%"></div><svg class="batt-bolt" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 2 5 13.4h5.6L9.8 22 19 10.2h-5.7z"/></svg></div><div class="batt-nub"></div></div></div><div class="range"><div><div class="label">Geschätzte Reichweite</div><strong>${range===null?'–':fmt(range,0,0)+' km'}</strong></div><span class="smallnote">62-kWh-Batterie<br>${fmt(cons,0,1)} kWh / 100 km${n?' (gelernt)':''}</span></div><div class="entry"><div class="field"><label for="soc-${esc(key)}">Start-Batteriestand bei Ladebeginn (%)</label><input id="soc-${esc(key)}" type="number" min="0" max="100" step="1" placeholder="z. B. 35" value="${soc?esc(soc.startSoc):''}"></div><div class="field"><label for="odo-${esc(key)}">Kilometerstand (optional)</label><input id="odo-${esc(key)}" type="number" min="0" step="1" inputmode="numeric" placeholder="z. B. 48250" value="${esc(odoVal)}"></div><button class="btn" data-save="${esc(key)}" data-energy="${energy}" data-charger="${esc(ch.id||'')}">Startwert speichern</button></div></div>${ch.observationError?`<p class="msg">${esc(ch.observationError)}</p>`:''}</article>`;
 }
 function batteryClass(e){return e===null?'nosoc':(e<20?'low':e<50?'mid':'')}
 
@@ -450,7 +481,7 @@ async function refresh(){
     $("liveMsg").className="msg ok";
     const carText=chargers.some(ch=>carState(ch)===true)?" Ein Fahrzeug ist verbunden.":"";
     $("liveMsg").textContent=active?"Die Ladestation lädt aktuell.":"Aktuell wird an der Easee-Ladestation nicht geladen."+carText;
-    $("updated").textContent="Zuletzt aktualisiert: "+new Date().toLocaleTimeString('de-CH');
+    $("updated").textContent="Zuletzt aktualisiert: "+new Date().toLocaleTimeString('de-CH')+" · Version 3.12. 10:32";
   }catch(e){$("liveMsg").className="msg error";$("liveMsg").textContent=e.message;$("stations").innerHTML=""}
 }
 function startApp(user){
