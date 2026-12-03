@@ -357,18 +357,11 @@ function sunHtml(){
   return `<div class="sun" id="sunBox" title="Aktuelle Solarleistung"><svg class="sun-ico ${on?'on':''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor" fill-opacity=".25"/><g class="rays"><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></g></svg><b>${v} <small>kW</small></b></div>`;
 }
 async function loadSolarNow(){
-  const pick=o=>{if(!o||typeof o!=="object")return NaN;for(const k of["currentPower","power","production","productionPower","pvPower","solarPower","producedPower"]){const n=Number(o[k]);if(Number.isFinite(n))return n}return NaN};
   try{
-    let w=NaN;
-    try{const d=await api("/api/solar-live");w=pick(d.data||d)}catch(_){}
-    if(!Number.isFinite(w)){
-      const to=new Date(),from=new Date(to.getTime()-20*60000);
-      const sr=await api("/api/solar-statistics?"+new URLSearchParams({from:isoOffset(from),to:isoOffset(to),accuracy:"low"}));
-      const wh=Number((sr.data||{}).production);
-      if(Number.isFinite(wh))w=wh*3;
-    }
+    const d=await api("/api/solar-live"),o=d.data||d;
+    const w=Number(o.currentPvGeneration);
     if(!Number.isFinite(w))throw new Error("keine Daten");
-    solarNow={kw:Math.max(0,w>=100?w/1000:w)};
+    solarNow={kw:Math.max(0,w/1000)};
   }catch(e){solarNow={kw:0,err:true}}
   const el=$("sunBox");if(el)el.outerHTML=sunHtml();
 }
