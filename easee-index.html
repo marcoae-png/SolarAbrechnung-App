@@ -249,6 +249,16 @@ function carState(ch){
 const WHO_KEY="father_easee_who",MAP_KEY="father_easee_keymap",PEND_KEY="father_easee_keypending";
 const sessionKey=()=>lastCh?.sessionKey||"";
 let whoBase=null;
+function sendKeyName(sk,name,manual){
+  apiSend("/api/easee-keyname","POST",{sessionKey:sk,name,manual}).catch(()=>{/* offline: nur auf diesem Gerät */});
+}
+/* Der Name aus dem Worker gilt für alle Geräte */
+function syncKeyName(ch){
+  const sk=ch?.sessionKey;if(!sk)return;
+  const map=read(MAP_KEY)||{};
+  if(typeof ch.keyName==="string"){if(ch.keyName)map[sk]=keyName(ch.keyName);else delete map[sk];write(MAP_KEY,map);write(WHO_KEY,null)}
+  else if(map[sk])sendKeyName(sk,map[sk],false);
+}
 function whoNames(){
   const n=keyOrder();todayItems.forEach(x=>{if(!n.includes(x.key))n.push(x.key)});
   return n.length?n:["Marco","Werner & Anita"];
@@ -267,7 +277,7 @@ function whoLearn(items,charging){
   if(p&&p.date!==localDate())p=null;
   if(p){
     const up=Object.keys(by).filter(k=>by[k]>(p.base[k]||0)+.05),map=read(MAP_KEY)||{};
-    if(up.length===1&&!map[p.sk]){map[p.sk]=up[0];write(MAP_KEY,map)}
+    if(up.length===1&&!map[p.sk]){map[p.sk]=up[0];write(MAP_KEY,map);sendKeyName(p.sk,up[0],false)}
     if(up.length)p=null;
   }
   if(sk&&!(read(MAP_KEY)||{})[sk]&&(!p||p.sk!==sk))p={sk,base:by,date:localDate()};
@@ -288,7 +298,7 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("[data-who]");if(!b)return;
   const sk=sessionKey(),map=read(MAP_KEY)||{},names=whoNames(),i=names.indexOf((sk&&map[sk])||(read(WHO_KEY)||{}).name),next=names[i+1];
   write(WHO_KEY,next?{name:next,manual:true}:null);
-  if(sk){if(next)map[sk]=next;else delete map[sk];write(MAP_KEY,map)}
+  if(sk){if(next)map[sk]=next;else delete map[sk];write(MAP_KEY,map);sendKeyName(sk,next||"",true)}
   b.outerHTML=whoHtml();
 });
 
@@ -499,14 +509,14 @@ async function refresh(){
     const result=await api("/api/easee-status?"+new URLSearchParams({siteId}));
     const chargers=Array.isArray(result.chargers)?result.chargers:[];
     lastCh=chargers[0]||null;
-    if(lastCh)await syncShared(lastCh);
+    if(lastCh){await syncShared(lastCh);syncKeyName(lastCh)}
     $("stations").innerHTML=chargers.length?chargers.map(ch=>cardHtml(ch)).join(""):'<div class="empty">Keine Easee-Ladestationen gefunden.</div>';
     await refreshToday(chargers);
     const active=chargers.filter(ch=>Number(ch.totalPower||0)>.05).length;
     $("liveMsg").className="msg ok";
     const carText=chargers.some(ch=>carState(ch)===true)?" Ein Fahrzeug ist verbunden.":"";
     $("liveMsg").textContent=active?"Die Ladestation lädt aktuell.":"Aktuell wird an der Easee-Ladestation nicht geladen."+carText;
-    $("updated").textContent="Zuletzt aktualisiert: "+new Date().toLocaleTimeString('de-CH')+" · Version 3.12. 11:00"+(lastCh&&Number(lastCh.totalPower||0)>.05?" · Key von Easee: "+(lastCh.sessionKey?"ja":"nein"):"");
+    $("updated").textContent="Zuletzt aktualisiert: "+new Date().toLocaleTimeString('de-CH')+" · Version 3.12. 11:15"+(lastCh&&Number(lastCh.totalPower||0)>.05?" · Key von Easee: "+(lastCh.sessionKey?"ja":"nein"):"");
   }catch(e){$("liveMsg").className="msg error";$("liveMsg").textContent=e.message;$("stations").innerHTML=""}
 }
 function startApp(user){
