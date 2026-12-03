@@ -135,7 +135,7 @@ const learnKeyOf=socKey=>socKey.replace("father_easee_soc_","father_easee_learn_
 function read(key){try{return JSON.parse(localStorage.getItem(key)||"null")}catch{return null}}
 function write(key,v){try{localStorage.setItem(key,JSON.stringify(v))}catch{}}
 async function apiSend(path,method,body){const token=await currentUser.getIdToken();const r=await fetch(API+path,{method,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body||{})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||`Anfrage fehlgeschlagen (${r.status})`);return d}
-async function api(path){const token=await currentUser.getIdToken();const r=await fetch(API+path,{headers:{Authorization:"Bearer "+token,Accept:"application/json"}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||`Anfrage fehlgeschlagen (${r.status})`);return d}
+async function api(path){const token=await currentUser.getIdToken();const r=await fetch(API+path,{cache:"no-store",headers:{Authorization:"Bearer "+token,Accept:"application/json"}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||`Anfrage fehlgeschlagen (${r.status})`);return d}
 const ds=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
 const localDate=()=>ds(new Date());
 function isoOffset(d){const o=-d.getTimezoneOffset(),s=o>=0?"+":"-";return `${ds(d)}T${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())}${s}${p2(Math.floor(Math.abs(o)/60))}:${p2(Math.abs(o)%60)}`}
@@ -401,8 +401,8 @@ function sunHtml(){
   return `<div class="sun" id="sunBox">${grid}<div class="sun-col"><svg class="sun-ico ${on?'on':''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor" stroke="none"/><g class="rays"><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></g></svg><b>${v} <small>kW</small></b><span class="cap">Solar</span></div>${solarNow&&solarNow.err?`<span class="smallnote" style="max-width:120px;font-size:9px;line-height:1.2;overflow-wrap:anywhere">${esc(solarNow.err)}</span>`:''}</div>`;
 }
 let solarLast=0;
-async function loadSolarNow(){
-  if(Date.now()-solarLast<60000)return;
+async function loadSolarNow(force){
+  if(!force&&Date.now()-solarLast<55000)return;
   solarLast=Date.now();
   try{
     const d=await api("/api/solar-live");
@@ -419,6 +419,7 @@ async function loadSolarNow(){
 /* ---------- Live-Ansicht ---------- */
 async function refresh(){
   if(!currentUser)return;
+  loadSolarNow();
   $("liveMsg").className="msg";$("liveMsg").textContent="Easee-Livedaten werden geladen …";
   try{
     if(!siteId){const sites=await api("/api/easee-sites");const first=(sites.sites||[])[0];siteId=String(first?.siteId||first?.id||"");if(!siteId)throw new Error("Keine Easee-Liegenschaft gefunden.")}
@@ -430,7 +431,6 @@ async function refresh(){
     if(lastCh)await syncShared(lastCh);
     $("stations").innerHTML=chargers.length?chargers.map(ch=>cardHtml(ch)).join(""):'<div class="empty">Keine Easee-Ladestationen gefunden.</div>';
     await refreshToday(chargers);
-    loadSolarNow();
     const active=chargers.filter(ch=>Number(ch.totalPower||0)>.05).length;
     $("liveMsg").className="msg ok";
     const carText=chargers.some(ch=>carState(ch)===true)?" Ein Fahrzeug ist verbunden.":"";
@@ -461,7 +461,7 @@ $("toggleMonthChart").onclick=()=>setMonthView("chart");
 $("toggleSolarChart").onclick=()=>setMonthView("solar");
 $("toggleMonthTable").onclick=()=>setMonthView("table");
 updateMonthViewButtons();
-$("refresh").onclick=refresh;document.addEventListener("visibilitychange",()=>{if(!document.hidden&&currentUser)refresh()});onAuthStateChanged(auth,startApp);
+$("refresh").onclick=refresh;function wake(){if(!document.hidden&&currentUser){loadSolarNow(true);refresh()}}document.addEventListener("visibilitychange",wake);window.addEventListener("pageshow",e=>{if(e.persisted)wake()});window.addEventListener("online",wake);onAuthStateChanged(auth,startApp);
 </script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </body></html>
