@@ -77,6 +77,14 @@ html.widget #priceCard{display:none!important}
 .mrow{grid-template-columns:auto 1fr;grid-template-areas:"l v" "b b";gap:5px 10px;margin:12px 0;font-size:13px}.mrow>span:first-child{grid-area:l;font-weight:800}.mrow>.mbar{grid-area:b;height:20px}.mrow>.mval{grid-area:v;display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:0 8px}.mrow .mval b{display:inline;text-align:right}.mrow .mval small{display:inline;font-size:11px}
 .mtable{display:none}.mcards{display:block}
 }
+/* Widget-Ansicht auf dem Handy: Prozent und Batterie oben, Solarwerte als eigene Zeile darunter */
+@media(max-width:520px){
+html.widget .socrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+html.widget .socrow>div:first-child{grid-column:1;grid-row:1}
+html.widget .socrow .batt{grid-column:2;grid-row:1;width:clamp(76px,25vw,130px)}
+html.widget .socrow .big{font-size:clamp(40px,13.5vw,64px)}
+html.widget .socrow .sun{grid-column:1/-1;grid-row:2;flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px;padding-top:10px;border-top:1px solid var(--hair2)}
+}
 </style>
 <script>
 (function(){var d=document.documentElement,mq=matchMedia("(prefers-color-scheme: light)");
@@ -207,10 +215,18 @@ function learnFrom(lk,odo,startSoc){
   write(lk,L);
 }
 
+/* ---------- Fahrzeug verbunden? (Easee OpMode) ---------- */
+function carState(ch){
+  const m=Number(ch.chargerOpMode??ch.opMode??ch.state?.chargerOpMode??ch.state?.opMode??NaN);
+  if(m===1)return false;
+  return [2,3,4,6,7].includes(m)?true:null;
+}
+
 /* ---------- Ladestation-Karte ---------- */
 function cardHtml(ch){
   const power=Number(ch.totalPower||0),energy=Number(ch.sessionEnergy||0),charging=power>.05;
-  const status=charging?"Lädt gerade":(ch.isOnline?"Online · keine Ladung":"Nicht verbunden");
+  const car=carState(ch);
+  const status=charging?"Lädt gerade":!ch.isOnline?"Nicht verbunden":car===true?"Fahrzeug verbunden":car===false?"Kein Fahrzeug":"Online · keine Ladung";
   const key=keyFor(ch),lk=learnKeyOf(key);
   let soc=read(key);
   if(soc&&Number.isFinite(Number(soc.lastEnergy))&&energy+.05<Number(soc.lastEnergy)){localStorage.removeItem(key);soc=null}
@@ -415,7 +431,9 @@ async function refresh(){
     loadSolarNow();
     const active=chargers.filter(ch=>Number(ch.totalPower||0)>.05).length;
     $("liveMsg").className="msg ok";
-    $("liveMsg").textContent=active?`${active} Ladestation(en) laden aktuell.`:"Aktuell wird an keiner Easee-Ladestation geladen.";
+    const cars=chargers.map(carState),connected=cars.filter(c=>c===true).length;
+    const carText=connected?(chargers.length>1?` ${connected} Fahrzeug(e) verbunden.`:" Ein Fahrzeug ist verbunden."):cars.length&&cars.every(c=>c===false)?" Kein Fahrzeug verbunden.":"";
+    $("liveMsg").textContent=active?`${active} Ladestation(en) laden aktuell.`:"Aktuell wird an keiner Easee-Ladestation geladen."+carText;
     $("updated").textContent="Zuletzt aktualisiert: "+new Date().toLocaleTimeString('de-CH');
   }catch(e){$("liveMsg").className="msg error";$("liveMsg").textContent=e.message;$("stations").innerHTML=""}
 }
