@@ -246,7 +246,7 @@ function carState(ch){
 }
 
 /* ---------- Wer lädt gerade? ---------- */
-const WHO_KEY="father_easee_who",MAP_KEY="father_easee_keymap";
+const WHO_KEY="father_easee_who",MAP_KEY="father_easee_keymap",PEND_KEY="father_easee_keypending";
 const sessionKey=()=>lastCh?.sessionKey||"";
 let whoBase=null;
 function whoNames(){
@@ -260,7 +260,22 @@ function whoHtml(){
   return `<button type="button" id="whoBadge" class="status${i<0?"":" named"}" data-who style="font-family:inherit;cursor:pointer;${look}" title="Antippen, um den Namen zu wählen"><i class="dot" style="background:${c}"></i>${esc(name||(sk?"Neuer Key?":"Wer lädt?"))}</button>`;
 }
 /* Der Name, dessen kWh im Tagesbericht während der Ladung steigen */
+function whoLearn(items,charging){
+  const by={};items.forEach(x=>{by[x.key]=(by[x.key]||0)+x.kwh});
+  const sk=charging?sessionKey():"";
+  let p=read(PEND_KEY);
+  if(p&&p.date!==localDate())p=null;
+  if(p){
+    const up=Object.keys(by).filter(k=>by[k]>(p.base[k]||0)+.05),map=read(MAP_KEY)||{};
+    if(up.length===1&&!map[p.sk]){map[p.sk]=up[0];write(MAP_KEY,map)}
+    if(up.length)p=null;
+  }
+  if(sk&&!(read(MAP_KEY)||{})[sk]&&(!p||p.sk!==sk))p={sk,base:by,date:localDate()};
+  write(PEND_KEY,p);
+  const el=$("whoBadge");if(el)el.outerHTML=whoHtml();
+}
 function whoDetect(items,charging){
+  whoLearn(items,charging);
   if(!charging){whoBase=null;return}
   const by={};items.forEach(x=>{by[x.key]=(by[x.key]||0)+x.kwh});
   if(!whoBase){whoBase=by;return}
@@ -491,7 +506,7 @@ async function refresh(){
     $("liveMsg").className="msg ok";
     const carText=chargers.some(ch=>carState(ch)===true)?" Ein Fahrzeug ist verbunden.":"";
     $("liveMsg").textContent=active?"Die Ladestation lädt aktuell.":"Aktuell wird an der Easee-Ladestation nicht geladen."+carText;
-    $("updated").textContent="Zuletzt aktualisiert: "+new Date().toLocaleTimeString('de-CH')+" · Version 3.12. 10:45"+(lastCh&&Number(lastCh.totalPower||0)>.05?" · Key von Easee: "+(lastCh.sessionKey?"ja":"nein"):"");
+    $("updated").textContent="Zuletzt aktualisiert: "+new Date().toLocaleTimeString('de-CH')+" · Version 3.12. 11:00"+(lastCh&&Number(lastCh.totalPower||0)>.05?" · Key von Easee: "+(lastCh.sessionKey?"ja":"nein"):"");
   }catch(e){$("liveMsg").className="msg error";$("liveMsg").textContent=e.message;$("stations").innerHTML=""}
 }
 function startApp(user){
