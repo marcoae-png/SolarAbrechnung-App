@@ -87,6 +87,7 @@ html.widget .socrow .sun{grid-column:1/-1;grid-row:2;flex-direction:row;flex-wra
 }
 .status.nocar{background:#ff555018;color:var(--red);border-color:#ff555050}.status.nocar .dot{background:#ff5a55;box-shadow:0 0 13px #ff5a55}
 .status.blink .dot{animation:ledblink 1s ease-in-out infinite}@keyframes ledblink{50%{opacity:.15;box-shadow:none}}
+:root[data-theme="light"] #whoBadge.named{color:color-mix(in srgb,var(--kc) 45%,#000)!important}
 </style>
 <script>
 (function(){var d=document.documentElement,mq=matchMedia("(prefers-color-scheme: light)");
@@ -132,7 +133,13 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt=(v,min=0,max=2)=>Number(v||0).toLocaleString("de-CH",{minimumFractionDigits:min,maximumFractionDigits:max});
 function keyFor(ch){const id=ch.id||ch.chargerId||ch.serialNumber||ch.name||"easee-charger";return `father_easee_soc_${siteId}_${String(id).replace(/[^a-zA-Z0-9_-]/g,"_")}`}
 const learnKeyOf=socKey=>socKey.replace("father_easee_soc_","father_easee_learn_");
-function read(key){try{return JSON.parse(localStorage.getItem(key)||"null")}catch{return null}}
+const keyName=k=>/werner/i.test(k)?"Werner & Anita":k;
+function renameKeys(v){
+  if(v&&v.byKey){const by={};Object.entries(v.byKey).forEach(([k,x])=>{const n=keyName(k);by[n]=(by[n]||0)+Number(x||0)});v.byKey=by}
+  if(v&&v.name)v.name=keyName(v.name);
+  return v;
+}
+function read(key){try{return renameKeys(JSON.parse(localStorage.getItem(key)||"null"))}catch{return null}}
 function write(key,v){try{localStorage.setItem(key,JSON.stringify(v))}catch{}}
 async function apiSend(path,method,body){const token=await currentUser.getIdToken();const r=await fetch(API+path,{method,headers:{Authorization:"Bearer "+token,"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(body||{})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||`Anfrage fehlgeschlagen (${r.status})`);return d}
 async function api(path){const token=await currentUser.getIdToken();const r=await fetch(API+path,{cache:"no-store",headers:{Authorization:"Bearer "+token,Accept:"application/json"}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||`Anfrage fehlgeschlagen (${r.status})`);return d}
@@ -152,7 +159,7 @@ function parseReport(b64){
   const h=rows[hi].map(v=>String(v).trim()),ec=h.indexOf("Energy (kWh)"),kc=h.indexOf("Easee Key");
   if(ec<0)throw new Error("Energie-Spalte fehlt im Bericht.");
   const items=[];
-  for(const r of rows.slice(hi+1)){const key=String(r[kc]??"").trim(),kwh=parseKwh(r[ec]);if(key&&Number.isFinite(kwh)&&kwh>0)items.push({key,kwh})}
+  for(const r of rows.slice(hi+1)){const key=String(r[kc]??"").trim(),kwh=parseKwh(r[ec]);if(key&&Number.isFinite(kwh)&&kwh>0)items.push({key:keyName(key),kwh})}
   const tr=rows.find(r=>String(r[0]??"").trim()==="Total Energy (kWh):");
   let total=tr?parseKwh(tr[1]):NaN;
   if(!Number.isFinite(total))total=items.reduce((a,x)=>a+x.kwh,0);
@@ -248,8 +255,8 @@ function whoNames(){
 function whoHtml(){
   const names=whoNames(),name=(read(WHO_KEY)||{}).name,i=names.indexOf(name);
   const c=i<0?"var(--dot)":COLORS[i%COLORS.length];
-  const look=i<0?"":`border-color:${c};background:${c}22;`;
-  return `<button type="button" id="whoBadge" class="status" data-who style="font-family:inherit;cursor:pointer;${look}" title="Antippen, um den Namen zu wählen"><i class="dot" style="background:${c}"></i>${esc(name||"Wer lädt?")}</button>`;
+  const look=i<0?"":`--kc:${c};color:var(--kc);border-color:${c};background:${c}22;`;
+  return `<button type="button" id="whoBadge" class="status${i<0?"":" named"}" data-who style="font-family:inherit;cursor:pointer;${look}" title="Antippen, um den Namen zu wählen"><i class="dot" style="background:${c}"></i>${esc(name||"Wer lädt?")}</button>`;
 }
 /* Der Name, dessen kWh im Tagesbericht während der Ladung steigen */
 function whoDetect(items,charging){
@@ -321,6 +328,7 @@ function renderMonths(){
   const out=$("monthOut");
   if(!siteId)return;
   $("todayWho").innerHTML=todayWhoHtml(todayItems);
+  if($("whoBadge"))$("whoBadge").outerHTML=whoHtml();
   const list=lastMonths(6).map(x=>({...x,d:read(mKey(x))}));
   if(!list.some(x=>x.d)){out.innerHTML='<div class="empty" style="padding:14px 0">Noch nicht geladen. Tippe auf «Monate laden».</div>';return}
   const tot={};
@@ -481,7 +489,7 @@ async function refresh(){
     $("liveMsg").className="msg ok";
     const carText=chargers.some(ch=>carState(ch)===true)?" Ein Fahrzeug ist verbunden.":"";
     $("liveMsg").textContent=active?"Die Ladestation lädt aktuell.":"Aktuell wird an der Easee-Ladestation nicht geladen."+carText;
-    $("updated").textContent="Zuletzt aktualisiert: "+new Date().toLocaleTimeString('de-CH')+" · Version 3.12. 10:32";
+    $("updated").textContent="Zuletzt aktualisiert: "+new Date().toLocaleTimeString('de-CH')+" · Version 3.12. 10:37";
   }catch(e){$("liveMsg").className="msg error";$("liveMsg").textContent=e.message;$("stations").innerHTML=""}
 }
 function startApp(user){
