@@ -196,7 +196,7 @@ async function refreshToday(chargers){
     if(!report.fileBase64)throw new Error("Easee hat keinen Tagesbericht geliefert.");
     const {items,total:reportTotal}=parseReport(report.fileBase64);
     let total=reportTotal;
-    if((!Number.isFinite(total)||total<live)&&live>0){total=live;msg.textContent="Vorläufiger Tageswert: laufende Ladung ist im Easee-Bericht noch nicht vollständig enthalten."}
+    if(live>0&&(!Number.isFinite(total)||total<live)){msg.textContent="Der Tageswert stammt nur aus dem Easee-Bericht. Die laufende Ladung ist darin noch nicht vollständig enthalten."}
     else{msg.textContent=""}
     $("todayTotal").textContent=Number.isFinite(total)&&total>0?fmt(total)+" kWh":"0 kWh";
     $("todayLive").textContent=fmt(live)+" kWh";
@@ -204,11 +204,11 @@ async function refreshToday(chargers){
     todayItems=items;whoDetect(items,live>0||chargers.some(c=>Number(c.totalPower||0)>.05));$("todayWho").innerHTML=todayWhoHtml(items);
     showMsg();
   }catch(e){
-    $("todayTotal").textContent=live>0?fmt(live)+" kWh":"–";
+    $("todayTotal").textContent="–";
     $("todayLive").textContent=fmt(live)+" kWh";
     $("todaySessions").textContent="–";
     todayItems=[];$("todayWho").innerHTML="";
-    msg.textContent="Tagesbericht nicht verfügbar: "+e.message+(live>0?" Angezeigt wird vorläufig nur die laufende Ladung.":"");
+    msg.textContent="Tagesbericht nicht verfügbar: "+e.message+"";
     showMsg();
   }
 }
@@ -516,7 +516,7 @@ async function refresh(){
     $("liveMsg").className="msg ok";
     const carText=chargers.some(ch=>carState(ch)===true)?" Ein Fahrzeug ist verbunden.":"";
     $("liveMsg").textContent=active?"Die Ladestation lädt aktuell.":"Aktuell wird an der Easee-Ladestation nicht geladen."+carText;
-    $("updated").textContent="Zuletzt aktualisiert: "+new Date().toLocaleTimeString('de-CH')+" · Version 3.12. 11:17"+(lastCh&&Number(lastCh.totalPower||0)>.05?" · Key von Easee: "+(lastCh.sessionKey?"ja":"nein"):"");
+    $("updated").textContent="Zuletzt aktualisiert: "+new Date().toLocaleTimeString('de-CH')+" · Version 5.12. 09:26"+(lastCh&&Number(lastCh.totalPower||0)>.05?" · Key von Easee: "+(lastCh.sessionKey?"ja":"nein"):"");
   }catch(e){$("liveMsg").className="msg error";$("liveMsg").textContent=e.message;$("stations").innerHTML=""}
 }
 function startApp(user){
