@@ -134,7 +134,7 @@ const API="https://solarabrechnung-api.marco-ae87.workers.dev";
 const app=initializeApp(firebaseConfig);const auth=getAuth(app);const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 let siteId="",timer=null,currentUser=null,lastCh=null,solarCache=null,monthsShown=false;
-const KWH100=49.4,BATT=62,EFF=0.9,DEFAULT_CONS=21,PRICE_KEY="father_easee_prices";
+const KWH100=49.4,BATT=62,EFF=0.9,DEFAULT_CONS=19.9,PRICE_KEY="father_easee_prices";
 const MN=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
 const COLORS=["#45e08e","#80c8ff","#f0a928","#c792ea","#ff8585","#9db1a6"];
 const p2=n=>String(n).padStart(2,"0");
@@ -536,7 +536,7 @@ async function refresh(){
     $("liveMsg").className="msg ok";
     const carText=chargers.some(ch=>carState(ch)===true)?" Ein Fahrzeug ist verbunden.":"";
     $("liveMsg").textContent=active?"Die Ladestation lädt aktuell.":"Aktuell wird an der Easee-Ladestation nicht geladen."+carText;
-    $("updated").textContent="Zuletzt aktualisiert: "+new Date().toLocaleTimeString('de-CH')+" · Version 5.12. 13:23"+(lastCh&&Number(lastCh.totalPower||0)>.05?" · Key von Easee: "+(lastCh.sessionKey?"ja":"nein"):"");
+    $("updated").textContent="Zuletzt aktualisiert: "+new Date().toLocaleTimeString('de-CH')+" · Version 5.12. 13:27"+(lastCh&&Number(lastCh.totalPower||0)>.05?" · Key von Easee: "+(lastCh.sessionKey?"ja":"nein"):"");
   }catch(e){$("liveMsg").className="msg error";$("liveMsg").textContent=e.message;$("stations").innerHTML=""}
 }
 function startApp(user){
