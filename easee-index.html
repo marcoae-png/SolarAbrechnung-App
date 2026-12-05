@@ -212,7 +212,7 @@ async function refreshToday(chargers){
     if(!report.fileBase64)throw new Error("Easee hat keinen Tagesbericht geliefert.");
     const {items,total:reportTotal}=parseReport(report.fileBase64);
     let total=reportTotal;
-    if(Number.isFinite(hourly)){total=hourly;msg.textContent=charging&&!(hourly>0)?"Die laufende Ladung ist in den Easee-Stundenwerten noch nicht enthalten.":""}
+    if(Number.isFinite(hourly)){total=hourly;msg.textContent=""}
     else{msg.textContent=charging?"Stundenwerte nicht verfügbar. Die laufende Ladung fehlt eventuell im Tageswert.":""}
     $("todayTotal").textContent=Number.isFinite(total)&&total>0?fmt(total)+" kWh":"0 kWh";
     $("todayLive").textContent=fmt(live)+" kWh";
@@ -532,7 +532,7 @@ async function refresh(){
     $("liveMsg").className="msg ok";
     const carText=chargers.some(ch=>carState(ch)===true)?" Ein Fahrzeug ist verbunden.":"";
     $("liveMsg").textContent=active?"Die Ladestation lädt aktuell.":"Aktuell wird an der Easee-Ladestation nicht geladen."+carText;
-    $("updated").textContent="Zuletzt aktualisiert: "+new Date().toLocaleTimeString('de-CH')+" · Version 5.12. 09:32"+(lastCh&&Number(lastCh.totalPower||0)>.05?" · Key von Easee: "+(lastCh.sessionKey?"ja":"nein"):"");
+    $("updated").textContent="Zuletzt aktualisiert: "+new Date().toLocaleTimeString('de-CH')+" · Version 5.12. 09:35"+(lastCh&&Number(lastCh.totalPower||0)>.05?" · Key von Easee: "+(lastCh.sessionKey?"ja":"nein"):"");
   }catch(e){$("liveMsg").className="msg error";$("liveMsg").textContent=e.message;$("stations").innerHTML=""}
 }
 function startApp(user){
