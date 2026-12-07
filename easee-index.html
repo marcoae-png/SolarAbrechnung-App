@@ -134,7 +134,7 @@ const API="https://solarabrechnung-api.marco-ae87.workers.dev";
 const app=initializeApp(firebaseConfig);const auth=getAuth(app);const db=getFirestore(app);
 const $=id=>document.getElementById(id);
 let siteId="",timer=null,currentUser=null,lastCh=null,solarCache=null,monthsShown=false;
-const KWH100=49.4,BATT=62,EFF=0.9,DEFAULT_CONS=19.9,PRICE_KEY="father_easee_prices";
+const BATT=62,EFF=0.9,KWH100=BATT/EFF,DEFAULT_CONS=19.9,PRICE_KEY="father_easee_prices";
 const MN=["Jan","Feb","Mär","Apr","Mai","Jun","Jul","Aug","Sep","Okt","Nov","Dez"];
 const COLORS=["#45e08e","#80c8ff","#f0a928","#c792ea","#ff8585","#9db1a6"];
 const p2=n=>String(n).padStart(2,"0");
@@ -357,6 +357,10 @@ function cardHtml(ch){
 
 function batteryClass(e){return e===null?'nosoc':(e<20?'low':e<50?'mid':'')}
 
+
+/* ---------- Eingaben beim Neuzeichnen behalten ---------- */
+const typedVals={};
+document.addEventListener("input",e=>{const i=e.target;if(i&&i.matches&&i.matches("#stations input"))typedVals[i.id]=i.value});
 async function saveStart(key,energy,charger){
   const input=$("soc-"+key),val=Number(input?.value);
   if(!input||input.value.trim()===""||!Number.isFinite(val)||val<0||val>100){alert("Bitte einen Batteriestand zwischen 0 und 100 % eingeben.");return}
@@ -369,6 +373,7 @@ async function saveStart(key,energy,charger){
   /* Verbrauch nur lernen, wenn der Wert direkt bei Ladebeginn eingegeben wird */
   if(energy<1){const lk=learnKeyOf(key);learnFrom(lk,odo,val);const L=read(lk)||{};L.sessionStartSoc=start;write(lk,L)}
   if(charger){try{await apiSend("/api/widget-state","POST",{siteId,chargerId:charger,startSoc:start,lastEnergy:energy})}catch(e){alert("Der Startwert konnte nicht für andere Geräte gespeichert werden: "+e.message)}}
+  delete typedVals["soc-"+key];delete typedVals["odo-"+key];
   refresh();
 }
 async function syncShared(ch){const id=String(ch.id||"");if(!id)return;const power=Number(ch.totalPower||0),energy=Number(ch.sessionEnergy||0),key=keyFor(ch);try{const d=await apiSend("/api/widget-sync","POST",{siteId,chargerId:id,energy,charging:power>.05});if(d.state&&Number.isFinite(Number(d.state.startSoc))){localStorage.setItem(key,JSON.stringify({startSoc:Number(d.state.startSoc),baseEnergy:0,lastEnergy:Number(d.state.lastEnergy),savedAt:Date.now()}))}else{localStorage.removeItem(key)}}catch(e){/* offline: lokalen Wert weiter nutzen */}}
@@ -547,7 +552,10 @@ async function refresh(){
     const chargers=Array.isArray(result.chargers)?result.chargers:[];
     lastCh=chargers[0]||null;
     if(lastCh){await syncShared(lastCh);syncKeyName(lastCh)}
+    const ae=document.activeElement,focusId=ae&&ae.closest&&ae.closest("#stations")?ae.id:"";
     $("stations").innerHTML=chargers.length?chargers.map(ch=>cardHtml(ch)).join(""):'<div class="empty">Keine Easee-Ladestationen gefunden.</div>';
+    Object.entries(typedVals).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.value=v});
+    if(focusId){const el=document.getElementById(focusId);if(el)el.focus()}
     await refreshToday(chargers);
     const active=chargers.filter(ch=>Number(ch.totalPower||0)>.05).length;
     $("liveMsg").className="msg ok";
