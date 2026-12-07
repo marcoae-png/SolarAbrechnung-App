@@ -213,6 +213,8 @@ async function refreshToday(chargers){
     if(!report.fileBase64)throw new Error("Easee hat keinen Tagesbericht geliefert.");
     const {items,total:reportTotal}=parseReport(report.fileBase64);
     let total=reportTotal;
+    /* Schutz: Stundenwerte von heute sind massgebend. Zeigen sie nichts, ist der Bericht von gestern/UTC-verschoben */
+    if(Number.isFinite(hourly)&&hourly<=0.01&&!charging){items.length=0;total=0}
     if(Number.isFinite(hourly)){total=hourly;msg.textContent=""}
     else{msg.textContent=charging?"Stundenwerte nicht verfügbar. Die laufende Ladung fehlt eventuell im Tageswert.":""}
     $("todayTotal").textContent=Number.isFinite(total)&&total>0?fmt(total)+" kWh":"0 kWh";
