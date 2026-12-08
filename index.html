@@ -1083,7 +1083,7 @@ function invoicePage(inv){
    <div class="p3"><small>Produktion der Gesamtanlage</small><b>${num2(p.production)} kWh</b></div></div>
   <div class="use"><b style="font-size:7.4pt">Verwendung der Solarproduktion der Gesamtanlage</b><div class="l"><i style="width:${Math.min(100,p.selfRate).toFixed(1)}%"></i><i style="width:${Math.max(0,100-p.selfRate).toFixed(1)}%"></i></div><div class="t"><span>Selbst genutzt: ${num2(p.selfUse)} kWh (${p.selfRate.toFixed(1)} %)</span><span>Nicht selbst genutzt: ${num2(Math.max(0,p.production-p.selfUse))} kWh (${Math.max(0,100-p.selfRate).toFixed(1)} %)</span></div><div class="mon">${p.months.map(m=>`<div>${esc(m.label)} <b>${m.kwh==null?"–":num2(m.kwh/1000)+" MWh"}</b></div>`).join("")}</div></div>
   </div>
-  <div class="thanks"><span>Vielen Dank.</span><span>${esc(c.name)} · IBAN ${esc(fmtIban(inv.iban))}</span></div>
+  <div class="thanks"><span>Vielen Dank.</span></div>
   <div class="slip">
    <div class="rec"><h5>Empfangsschein</h5>
     <span class="h">Konto / Zahlbar an</span><div class="v">${account}</div>${ref}
