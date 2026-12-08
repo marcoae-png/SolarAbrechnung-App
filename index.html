@@ -990,7 +990,7 @@ const INVOICE_CSS=`
 body{margin:0;background:#e9eee9;font:8.4pt/1.3 "Segoe UI",Arial,Helvetica,sans-serif;color:#18342e}
 .page{position:relative;width:210mm;height:297mm;margin:8mm auto;background:#fff;overflow:hidden;box-shadow:0 4px 22px #0002}
 @media print{body{background:#fff}.page{margin:0;box-shadow:none;break-after:page}}
-.body{padding:8mm 14mm 0;height:186mm}
+.body{padding:5mm 14mm 0;height:186mm}
 .top{display:flex;justify-content:space-between;align-items:flex-start;padding-bottom:3mm;border-bottom:1px solid #dce6df}
 .logo{display:flex;gap:3.5mm;align-items:center}
 .logo i{width:11mm;height:11mm;border-radius:2.8mm;background:#123d35;color:#ead9b5;display:grid;place-items:center}
@@ -998,12 +998,12 @@ body{margin:0;background:#e9eee9;font:8.4pt/1.3 "Segoe UI",Arial,Helvetica,sans-
 .logo b{display:block;font-size:10pt;letter-spacing:.08em;text-transform:uppercase}.logo small{color:#64766f;font-size:8pt}
 .title{text-align:right}.title small{display:block;letter-spacing:.14em;font-size:7pt;color:#64766f;text-transform:uppercase}
 .title h1{font:normal 23pt/1.05 Georgia,serif;color:#123d35;margin:1mm 0 0}
-.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin:3mm 0}
+.meta{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin:2mm 0}
 .meta div{border-left:2px solid #c9a765;padding-left:3mm}.meta small{display:block;font-size:6.6pt;letter-spacing:.1em;text-transform:uppercase;color:#64766f}.meta b{font-size:9pt}
-.addr{display:grid;grid-template-columns:1fr 1fr;gap:8mm;margin-bottom:3mm}
+.addr{display:grid;grid-template-columns:1fr 1fr;gap:8mm;margin-bottom:2mm}
 .addr small{display:block;font-size:6.8pt;letter-spacing:.1em;text-transform:uppercase;color:#64766f;margin-bottom:1mm}
 .addr b{font-size:10.5pt;display:block}.addr span{display:block;color:#3b514a}
-.period{display:flex;justify-content:space-between;background:#eaf2ed;border:1px solid #d3e4da;border-radius:3mm;padding:2mm 4mm;margin-bottom:3mm}
+.period{display:flex;justify-content:space-between;background:#eaf2ed;border:1px solid #d3e4da;border-radius:3mm;padding:1.5mm 4mm;margin-bottom:2mm}
 .period small{display:block;font-size:6.8pt;letter-spacing:.1em;text-transform:uppercase;color:#64766f}.period b{font-size:9pt}.period div:last-child{text-align:right}
 h3{font-size:9.5pt;margin:0 0 1.5mm}
 table.e{width:100%;border-collapse:collapse}
@@ -1024,8 +1024,8 @@ table.e td small{display:block;color:#64766f;font-size:7pt}
 .total td{border:0;padding-top:2mm;font-weight:700;vertical-align:middle}.total td:last-child{font-size:12pt;color:#24715e}
 .benefit{text-align:right;font-size:7.4pt;color:#24715e;margin-top:1mm}
 .note{font-size:6.8pt;color:#64766f;margin:1.5mm 0}
-.plant{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5mm;margin:1.5mm 0}
-.plant div{border-radius:2.4mm;padding:2mm 2.6mm;border:1px solid}
+.plant{display:grid;grid-template-columns:repeat(3,1fr);gap:2.5mm;margin:1mm 0}
+.plant div{border-radius:2.4mm;padding:1.3mm 2.6mm;border:1px solid}
 .plant small{display:block;font-size:6.2pt;letter-spacing:.08em;text-transform:uppercase;color:#64766f}.plant b{display:block;font-size:11.5pt;margin:.3mm 0}.plant span{font-size:6.8pt;color:#64766f}
 .plant .p1{background:#eaf2ed;border-color:#cfe2d6}.p1 b{color:#24715e}.plant .p2{background:#eaf0fb;border-color:#cdd9f0}.p2 b{color:#3a5fb0}.plant .p3{background:#fbf3e2;border-color:#ecd9ab}.p3 b{color:#a2792a}
 .use{border:1px solid #dce6df;border-radius:2.6mm;padding:1.5mm 3mm;margin-top:1.5mm;background:#f9fbf9}
@@ -1033,7 +1033,7 @@ table.e td small{display:block;color:#64766f;font-size:7pt}
 .use .t{display:flex;justify-content:space-between;font-size:6.6pt;color:#64766f}
 .mon{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;border-top:1px solid #e6ede8;margin-top:1.2mm;padding-top:1mm}.mon div{font-size:7pt;color:#64766f}.mon b{color:#18342e;font-size:8pt;margin-left:1mm}
 .thanks{position:absolute;left:14mm;right:14mm;bottom:101mm;display:flex;justify-content:space-between;font-size:7.4pt;color:#64766f}
-.slip{position:absolute;left:0;right:..slip{position:absolute;left:0;right:0;bottom:-5mm;height:105mm;border-top:.3mm dashed #000;font-family:Arial,Helvetica,"Liberation Sans",sans-serif;color:#000;background:#fff}
+.slip{position:absolute;left:0;right:0;bottom:-5mm;height:105mm;border-top:.3mm dashed #000;font-family:Arial,Helvetica,"Liberation Sans",sans-serif;color:#000;background:#fff}
 .rec{position:absolute;left:0;top:0;width:62mm;height:105mm;border-right:.3mm dashed #000;padding:5mm}
 .pay{position:absolute;left:62mm;top:0;width:148mm;height:105mm;padding:5mm}
 .slip h5{font-size:11pt;font-weight:700;margin:0 0 3mm}
@@ -1076,12 +1076,11 @@ function invoicePage(inv){
    ${inv.reduction>0?`<tr><td>Reduktion${inv.reductionMode==="percent"?` (${num2(inv.reductionValue)} %)`:" (Pauschalabzug)"}</td><td></td><td></td><td>− ${chf(inv.reduction)}</td></tr>`:""}
    ${inv.rent>0?`<tr><td>Zählermiete</td><td></td><td></td><td>${chf(inv.rent)}</td></tr>`:""}
    <tr class="total"><td colspan="3">Zu bezahlen${inv.benefit>0?`<div class="good" style="font-weight:400;margin-top:.5mm">Vorteil durch Solarstrom: ${chf(inv.benefit)}</div>`:""}</td><td>${chf(inv.total)}</td></tr></tbody></table>
-  ${inv.easeeKwh>0?`<div class="easee-share" style="margin:3mm 0 2mm;padding:2.5mm 3mm;border:1px solid #d8e3de;border-radius:2mm;break-inside:avoid"><div style="font-size:8pt;font-weight:700;margin-bottom:1.5mm">Easee · Stromverbrauch des Elektroautos</div><div style="display:flex;justify-content:space-between;font-size:7pt;margin-bottom:1mm"><b style="color:#24715e">Solarstrom ${inv.easeeSolarPct.toFixed(1)} %</b><b style="color:#80652f">Netzstrom ${(100-inv.easeeSolarPct).toFixed(1)} %</b></div><div style="height:3mm;background:#c9a765;border-radius:2mm;overflow:hidden;display:flex"><i style="display:block;height:100%;width:${Math.max(0,Math.min(100,inv.easeeSolarPct)).toFixed(2)}%;background:#24715e"></i></div><div style="display:flex;justify-content:space-between;gap:3mm;font-size:7pt;margin-top:1.5mm;color:#43564f"><span>Solar: ${num2(inv.easeeSolarKwh)} kWh</span><span>Netz: ${num2(inv.easeeGridKwh)} kWh</span><b>Total: ${num2(inv.easeeKwh)} kWh</b></div></div>`:""}
-  <h3 style="margin-top:3mm;display:flex;justify-content:space-between;align-items:baseline">Gesamte Solaranlage · ${esc(inv.periodLabel)}<span class="note" style="margin:0;font-weight:400">Anlagenwerte; oben: Anteil dieses Bezügers</span></h3>
+  ${inv.easeeKwh>0?`<div class="easee-share" style="margin:1.5mm 0 1mm;padding:1.5mm 3mm;border:1px solid #d8e3de;border-radius:2mm;break-inside:avoid"><div style="font-size:8pt;font-weight:700;margin-bottom:1.5mm">Easee · Stromverbrauch des Elektroautos</div><div style="display:flex;justify-content:space-between;font-size:7pt;margin-bottom:1mm"><b style="color:#24715e">Solarstrom ${inv.easeeSolarPct.toFixed(1)} %</b><b style="color:#80652f">Netzstrom ${(100-inv.easeeSolarPct).toFixed(1)} %</b></div><div style="height:3mm;background:#c9a765;border-radius:2mm;overflow:hidden;display:flex"><i style="display:block;height:100%;width:${Math.max(0,Math.min(100,inv.easeeSolarPct)).toFixed(2)}%;background:#24715e"></i></div><div style="display:flex;justify-content:space-between;gap:3mm;font-size:7pt;margin-top:1.5mm;color:#43564f"><span>Solar: ${num2(inv.easeeSolarKwh)} kWh</span><span>Netz: ${num2(inv.easeeGridKwh)} kWh</span><b>Total: ${num2(inv.easeeKwh)} kWh</b></div></div>`:""}
+  <h3 style="margin-top:1.5mm;display:flex;justify-content:space-between;align-items:baseline">Gesamte Solaranlage · ${esc(inv.periodLabel)}<span class="note" style="margin:0;font-weight:400">Anlagenwerte; oben: Anteil dieses Bezügers</span></h3>
   <div class="plant"><div class="p1"><small>Autarkiegrad der Anlage</small><b>${p.autarky.toFixed(2)} %</b><span>${num2(p.selfUse)} von ${num2(p.consumption)} kWh Gesamtverbrauch</span></div>
    <div class="p2"><small>Eigenverbrauchsanteil der Produktion</small><b>${p.selfRate.toFixed(2)} %</b><span>${num2(p.selfUse)} von ${num2(p.production)} kWh Solarproduktion</span></div>
    <div class="p3"><small>Produktion der Gesamtanlage</small><b>${num2(p.production)} kWh</b></div></div>
-  <div class="use"><b style="font-size:7.4pt">Verwendung der Solarproduktion der Gesamtanlage</b><div class="l"><i style="width:${Math.min(100,p.selfRate).toFixed(1)}%"></i><i style="width:${Math.max(0,100-p.selfRate).toFixed(1)}%"></i></div><div class="t"><span>Selbst genutzt: ${num2(p.selfUse)} kWh (${p.selfRate.toFixed(1)} %)</span><span>Nicht selbst genutzt: ${num2(Math.max(0,p.production-p.selfUse))} kWh (${Math.max(0,100-p.selfRate).toFixed(1)} %)</span></div><div class="mon">${p.months.map(m=>`<div>${esc(m.label)} <b>${m.kwh==null?"–":num2(m.kwh/1000)+" MWh"}</b></div>`).join("")}</div></div>
   </div>
   <div class="thanks"><span>Vielen Dank.</span></div>
   <div class="slip">
