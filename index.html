@@ -369,7 +369,7 @@ function populateSolarDashboard() {
   if(periods.includes(previous)) $("solarDashPeriod").value=previous;
   else if(periods.length) $("solarDashPeriod").value=periods[0];
 }
-const solarCacheKey=(pid,per)=>`solarDash:${currentUser?.uid||""}:${pid}:${per}`;
+const solarCacheKey=(pid,per)=>`solarDash2:${currentUser?.uid||""}:${pid}:${per}`;
 function saveSolarCache(pid,per,snap){
   try{localStorage.setItem(solarCacheKey(pid,per),JSON.stringify(snap));}catch(_){}
 }
@@ -413,20 +413,31 @@ async function loadSolarDashboard() {
   $("sdAutarky").textContent=fmtPct(autarky);
   $("sdSelfRate").textContent=fmtPct(selfRate);
   const rows=latestRows(imports.filter(x=>x.propertyId===propertyId&&x.period===period));
-  const totalSmartme=rows.reduce((sum,r)=>sum+Number(r.kwh||0),0);
+  const easeeMap=new Map();
+  easeeImports.filter(x=>x.propertyId===propertyId&&x.period===period).forEach(d=>(d.rows||[]).forEach(r=>easeeMap.set(String(r.meterId),(easeeMap.get(String(r.meterId))||0)+Math.max(0,Number(r.kwh||0)))));
+  const smartMap=new Map(rows.map(r=>[String(r.meterId),Number(r.kwh||0)]));
+  const meterIds=[...new Set([...customers.filter(c=>c.propertyId===propertyId).map(c=>String(c.meterId)),...smartMap.keys(),...easeeMap.keys()])];
+  const totalSmartme=[...smartMap.values()].reduce((a,b)=>a+b,0)+[...easeeMap.values()].reduce((a,b)=>a+b,0);
   const allocationRate=consumption>0?Math.max(0,Math.min(1,selfUse/consumption)):0;
   const tariffSnap=await getDoc(doc(db,"tariffs",propertyId));
   const tariff=tariffSnap.exists()?tariffSnap.data():{gridRp:0,solarRp:0};
   const priceDifference=Math.max(0,Number(tariff.gridRp||0)-Number(tariff.solarRp||0));
-  const estimates=rows.map(r=>{
-    const customer=customers.find(c=>c.propertyId===propertyId&&String(c.meterId)===String(r.meterId));
-    const solarKwh=Number(r.kwh||0)*allocationRate;
-    const saving=solarKwh*priceDifference/100;
-    return {name:customer?.name||r.customerName||r.meterId,kwh:Number(r.kwh||0),solarKwh,share:Number(r.kwh||0)>0?solarKwh/Number(r.kwh)*100:0,saving};
+  const hasNum=v=>v!==null&&v!==undefined&&v!==""&&Number.isFinite(Number(v));
+  const eGrid=hasNum(tariff.easeeGridRp)?Number(tariff.easeeGridRp):Number(tariff.gridRp||0);
+  const eSolar=hasNum(tariff.easeeSolarRp)?Number(tariff.easeeSolarRp):Number(tariff.solarRp||0);
+  const easeePriceDifference=Math.max(0,eGrid-eSolar);
+  const easeeSolarRate=15.77/41.80; // vereinbarte Aufteilung wie in der Rechnung
+  const estimates=meterIds.map(id=>{
+    const customer=customers.find(c=>c.propertyId===propertyId&&String(c.meterId)===id);
+    const smartKwh=smartMap.get(id)||0, easeeKwh=easeeMap.get(id)||0;
+    const solarSmart=smartKwh*allocationRate, solarEasee=easeeKwh*easeeSolarRate;
+    const solarKwh=solarSmart+solarEasee, kwh=smartKwh+easeeKwh;
+    const saving=(solarSmart*priceDifference+solarEasee*easeePriceDifference)/100;
+    return {name:customer?.name||rows.find(r=>String(r.meterId)===id)?.customerName||id,kwh,easeeKwh,solarKwh,share:kwh>0?solarKwh/kwh*100:0,saving};
   });
   const totalSolarEstimate=estimates.reduce((a,x)=>a+x.solarKwh,0);
   const totalSaving=estimates.reduce((a,x)=>a+x.saving,0);
-  $("solarCustomerEstimate").innerHTML=estimates.length?`<div class="table-wrap solar-table"><table><thead><tr><th>Bezüger</th><th>Verbrauch</th><th>Geschätzter Solarstrom</th><th>Solaranteil</th><th>Ersparnis</th></tr></thead><tbody>${estimates.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${fmtKwh(x.kwh)}</td><td>${fmtKwh(x.solarKwh)}</td><td>${fmtPct(x.share)}</td><td><b>CHF ${x.saving.toLocaleString("de-CH",{minimumFractionDigits:2,maximumFractionDigits:2})}</b></td></tr>`).join("")}</tbody><tfoot><tr><th>Total (Schätzung)</th><th>${fmtKwh(totalSmartme)}</th><th>${fmtKwh(totalSolarEstimate)}</th><th>–</th><th>CHF ${totalSaving.toLocaleString("de-CH",{minimumFractionDigits:2,maximumFractionDigits:2})}</th></tr></tfoot></table></div>`:'<div class="empty">Keine Smart-me-Messwerte für diesen Zeitraum.</div>';
+  $("solarCustomerEstimate").innerHTML=estimates.length?`<div class="table-wrap solar-table"><table><thead><tr><th>Bezüger</th><th>Verbrauch (inkl. Easee)</th><th>davon Easee</th><th>Geschätzter Solarstrom</th><th>Solaranteil</th><th>Ersparnis</th></tr></thead><tbody>${estimates.map(x=>`<tr><td><b>${esc(x.name)}</b></td><td>${fmtKwh(x.kwh)}</td><td>${fmtKwh(x.easeeKwh)}</td><td>${fmtKwh(x.solarKwh)}</td><td>${fmtPct(x.share)}</td><td><b>CHF ${x.saving.toLocaleString("de-CH",{minimumFractionDigits:2,maximumFractionDigits:2})}</b></td></tr>`).join("")}</tbody><tfoot><tr><th>Total (Schätzung)</th><th>${fmtKwh(totalSmartme)}</th><th>${fmtKwh(estimates.reduce((a,x)=>a+x.easeeKwh,0))}</th><th>${fmtKwh(totalSolarEstimate)}</th><th>–</th><th>CHF ${totalSaving.toLocaleString("de-CH",{minimumFractionDigits:2,maximumFractionDigits:2})}</th></tr></tfoot></table></div>`:'<div class="empty">Keine Smart-me-Messwerte für diesen Zeitraum.</div>';
   const difference=consumption>0?Math.abs(totalSmartme-consumption)/consumption*100:0;
   let note=`Solar-Manager-Verbrauch: ${fmtKwh(consumption)}. Smart-me-Summe: ${fmtKwh(totalSmartme)}. `;
   if(difference>5) note+=`Achtung: Die beiden Verbrauchssummen weichen um ${fmtPct(difference)} ab. Die Bezüger-Aufteilung ist deshalb besonders unverbindlich. `;
