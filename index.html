@@ -270,7 +270,7 @@ tfoot th{color:#24715e}
   <section class="panel" id="panel-invoices">
     <div class="card"><h3>Rechnungen erstellen</h3><p class="muted small">Liegenschaft und das neueste importierte Quartal werden automatisch erkannt. Die Solar-Manager-Daten werden beim Erstellen abgerufen.</p>
       <div class="field"><label for="invoiceProperty">Liegenschaft</label><select id="invoiceProperty"></select></div>
-      <div class="field"><label for="invoicePeriod">Abrechnungsquartal</label><input id="invoicePeriod" type="text" readonly placeholder="Wird automatisch erkannt"></div>
+      <div class="field"><label for="invoicePeriod">Abrechnungsquartal</label><select id="invoicePeriod"></select></div>
       <button class="btn" id="createInvoiceBtn">Rechnungen erstellen</button><div id="invoiceMessage" class="alert" style="display:none"></div><div id="invoicePreview"></div>
     </div>
     <div class="card" style="margin-top:15px"><h3>Rechnungsregister</h3><div id="invoiceList" class="empty">Noch keine definitiven Rechnungen vorhanden.</div></div>
@@ -505,8 +505,9 @@ function refreshInvoicePeriod() {
   const propertyId=$("invoiceProperty").value;
   const periods=[...new Set([...imports,...easeeImports].filter(x=>x.propertyId===propertyId).map(x=>x.period).filter(Boolean))];
   periods.sort((a,b)=>periodValue(b)-periodValue(a));
-  $("invoicePeriod").value=periods[0]||"";
-  $("invoicePeriod").placeholder=periods.length?"Automatisch erkannt":"Noch keine Messdaten für diese Liegenschaft";
+  const prev=$("invoicePeriod").value;
+  $("invoicePeriod").innerHTML=periods.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("")||'<option value="">Noch keine Messdaten für diese Liegenschaft</option>';
+  $("invoicePeriod").value=periods.includes(prev)?prev:(periods[0]||"");
 }
 function renderAll() {
   $("mProperties").textContent=properties.length;
