@@ -965,7 +965,7 @@ function buildInvoices(propertyId,period,rows,tariff,fig){
       creditor:{name:tariff.creditorName||"",street:tariff.creditorStreet||"",house:tariff.creditorHouse||"",postal:tariff.creditorPostal||"",city:tariff.creditorCity||"",email:tariff.creditorEmail||"",phone:tariff.creditorPhone||""},
       iban:String(tariff.iban||"").replace(/\s/g,"").toUpperCase(),refType:refInfo.type,reference:refInfo.ref,referenceDisplay:refInfo.display,
       kwh,smartmeKwh,easeeKwh,easeeSolarKwh,easeeGridKwh,easeeSolarPct,easeeSolarAmt,easeeGridAmt,easeeAmt,easeeSolarRp,easeeGridRp,solarKwh,gridKwh,gridRp,solarRp,gridAmt,solarAmt,reductionMode:tariff.reductionMode||"percent",reductionValue:rv,reduction,rent,total,
-      benefit:r2(solarKwh*Math.max(0,gridRp-solarRp)/100),solarSharePct:smartmeKwh>0?solarKwh/smartmeKwh*100:0,cheaperPct:gridRp>0?Math.max(0,(gridRp-solarRp)/gridRp*100):0,
+      benefit:r2(solarKwh*Math.max(0,gridRp-solarRp)/100+easeeSolarKwh*Math.max(0,easeeGridRp-easeeSolarRp)/100),solarSharePct:smartmeKwh>0?solarKwh/smartmeKwh*100:0,cheaperPct:gridRp>0?Math.max(0,(gridRp-solarRp)/gridRp*100):0,
       plant:{production:r2(fig.production),consumption:r2(fig.consumption),selfUse:r2(fig.selfUse),autarky:fig.autarky,selfRate:fig.selfRate,months:fig.months}
     };
   });
