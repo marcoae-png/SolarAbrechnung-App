@@ -96,6 +96,19 @@ html.widget .socrow .sun{grid-column:1/-1;grid-row:2;flex-direction:row;flex-wra
 .status.nocar{background:#ff555018;color:var(--red);border-color:#ff555050}.status.nocar .dot{background:#ff5a55;box-shadow:0 0 13px #ff5a55}
 .status.blink .dot{animation:ledblink 1s ease-in-out infinite}@keyframes ledblink{50%{opacity:.15;box-shadow:none}}
 :root[data-theme="light"] #whoBadge.named{color:color-mix(in srgb,var(--kc) 45%,#000)!important}
+
+/* 80-%-Schalter: kompakt statt grosser Aktionsbutton */
+.entry .btn[data-cutoff]{
+  width:auto;
+  min-height:0;
+  flex:0 0 auto;
+  padding:5px 9px;
+  font-size:10px;
+  line-height:1.25;
+  font-weight:750;
+  border-radius:8px;
+  box-shadow:none;
+}
 </style>
 <script>
 (function(){var d=document.documentElement,mq=matchMedia("(prefers-color-scheme: light)");
