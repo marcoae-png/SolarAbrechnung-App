@@ -482,12 +482,13 @@ function renderMonths(){
     const personSplit=(x)=>{const monthTotal=sum(x),personKwh=Number(x.d?.byKey?.[k]||0),v=split(x);return v&&monthTotal>0?{s:personKwh*v.s/monthTotal,g:personKwh*v.g/monthTotal}:null};
     const solarPerson=row(`↳ ${esc(k)} · Solar`,x=>personSplit(x)?fmt(personSplit(x).s):"–",fmt(list.reduce((a,x)=>a+(personSplit(x)?.s||0),0)),false);
     const gridPerson=row(`↳ ${esc(k)} · Netz`,x=>personSplit(x)?fmt(personSplit(x).g):"–",fmt(list.reduce((a,x)=>a+(personSplit(x)?.g||0),0)),false);
-    return totalRow+solarPerson+gridPerson;
+    const costPerson=hasCost?row(`↳ ${esc(k)} · CHF`,x=>personSplit(x)?fmt(costOf(personSplit(x)),2,2):"–",fmt(list.reduce((a,x)=>a+(personSplit(x)?costOf(personSplit(x)):0),0),2,2),true):"";
+    return totalRow+solarPerson+gridPerson+costPerson;
   }).join("");
   const sumRow=row("Total",x=>x.d?fmt(sum(x)):"–",fmt(allKwh),true);
   const extra=anySolar?row("Solar gesamt",x=>split(x)?fmt(split(x).s):"–",fmt(totS),false)+row("Netz gesamt",x=>split(x)?fmt(split(x).g):"–",fmt(totG),false)+(hasCost?row("CHF gesamt",x=>split(x)?fmt(costOf(split(x)),2,2):"–",fmt(totCost,2,2),false):""):"";
   const ps=(x,k)=>{const mt=sum(x),pk=Number(x.d?.byKey?.[k]||0),v=split(x);return v&&mt>0?{s:pk*v.s/mt,g:pk*v.g/mt}:null};
-  const keyLines=(getKwh,getSplit)=>keys.map(k=>{const kwh=getKwh(k);if(!(kwh>0))return"";const sp=anySolar?getSplit(k):null;return `<div class="mc-r"><span><b class="dot" style="background:${col(k)}"></b>${esc(k)}</span><b>${fmt(kwh)} kWh</b></div>${sp?`<div class="mc-s"><span>Solar ${fmt(sp.s)}</span><span>Netz ${fmt(sp.g)}</span></div>`:""}`}).join("");
+  const keyLines=(getKwh,getSplit)=>keys.map(k=>{const kwh=getKwh(k);if(!(kwh>0))return"";const sp=anySolar?getSplit(k):null;return `<div class="mc-r"><span><b class="dot" style="background:${col(k)}"></b>${esc(k)}</span><b>${fmt(kwh)} kWh</b></div>${sp?`<div class="mc-s"><span>Solar ${fmt(sp.s)}</span><span>Netz ${fmt(sp.g)}</span>${hasCost?`<span><b>CHF ${fmt(costOf(sp),2,2)}</b></span>`:""}</div>`:""}`}).join("");
   const foot=(sv,gv,cv)=>anySolar&&sv!==null?`<div class="mc-f"><span><b class="dot" style="background:var(--green)"></b>Solar ${fmt(sv)} kWh</span><span><b class="dot" style="background:#c9a765"></b>Netz ${fmt(gv)} kWh</span>${cv!==null?`<span class="mc-c">CHF ${fmt(cv,2,2)}</span>`:""}</div>`:"";
   const monthCards=[...list].reverse().map(x=>{
     if(!x.d)return `<div class="mc"><div class="mc-h"><b>${mh(x)}</b><span>–</span></div></div>`;
