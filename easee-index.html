@@ -488,7 +488,7 @@ function renderMonths(){
   const sumRow=row("Total",x=>x.d?fmt(sum(x)):"–",fmt(allKwh),true);
   const extra=anySolar?row("Solar gesamt",x=>split(x)?fmt(split(x).s):"–",fmt(totS),false)+row("Netz gesamt",x=>split(x)?fmt(split(x).g):"–",fmt(totG),false)+(hasCost?row("CHF gesamt",x=>split(x)?fmt(costOf(split(x)),2,2):"–",fmt(totCost,2,2),false):""):"";
   const ps=(x,k)=>{const mt=sum(x),pk=Number(x.d?.byKey?.[k]||0),v=split(x);return v&&mt>0?{s:pk*v.s/mt,g:pk*v.g/mt}:null};
-  const keyLines=(getKwh,getSplit)=>keys.map(k=>{const kwh=getKwh(k);if(!(kwh>0))return"";const sp=anySolar?getSplit(k):null;return `<div class="mc-r"><span><b class="dot" style="background:${col(k)}"></b>${esc(k)}</span><b>${fmt(kwh)} kWh</b></div>${sp?`<div class="mc-s"><span>Solar ${fmt(sp.s)}</span><span>Netz ${fmt(sp.g)}</span>${hasCost?`<span><b>CHF ${fmt(costOf(sp),2,2)}</b></span>`:""}</div>`:""}`}).join("");
+  const keyLines=(getKwh,getSplit)=>keys.map(k=>{const kwh=getKwh(k);if(!(kwh>0))return"";const sp=anySolar?getSplit(k):null;return `<div class="mc-r"><span><b class="dot" style="background:${col(k)}"></b>${esc(k)}</span><b>${fmt(kwh)} kWh${sp&&hasCost?` · CHF ${fmt(costOf(sp),2,2)}`:""}</b></div>${sp?`<div class="mc-s"><span>Solar ${fmt(sp.s)}</span><span>Netz ${fmt(sp.g)}</span></div>`:""}`}).join("");
   const foot=(sv,gv,cv)=>anySolar&&sv!==null?`<div class="mc-f"><span><b class="dot" style="background:var(--green)"></b>Solar ${fmt(sv)} kWh</span><span><b class="dot" style="background:#c9a765"></b>Netz ${fmt(gv)} kWh</span>${cv!==null?`<span class="mc-c">CHF ${fmt(cv,2,2)}</span>`:""}</div>`:"";
   const monthCards=[...list].reverse().map(x=>{
     if(!x.d)return `<div class="mc"><div class="mc-h"><b>${mh(x)}</b><span>–</span></div></div>`;
