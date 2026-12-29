@@ -124,33 +124,32 @@ window.addEventListener("hashchange",function(){d.classList.toggle("widget",loca
 <style>.today-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}#todayCard{padding:11px 12px!important;margin-top:10px!important}#todayCard h2{font-size:15px!important;margin-top:1px!important}#todayCard .today-grid{gap:6px;margin-top:7px}#todayCard .today-value{grid-column:auto;padding:7px 10px;border-radius:11px}#todayCard .today-value span{font-size:10px}#todayCard .today-value strong{font-size:17px;margin-top:1px}#todayWho .label{margin-top:7px!important}#todayWho .srow{margin-top:3px!important;font-size:12px}#todayCard .msg{margin-top:5px;font-size:11px}</style>
 <style>html.widget #carTest{display:none!important}#carOut{font-family:ui-monospace,Menlo,Consolas,monospace}</style>
 <style id="look">
-/* Neuer Look: zum Zurücksetzen diesen ganzen style-Block löschen */
-@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap');
-:root{--bg:#06101f;--bg2:#091730;--glow:#123f73;--panel:#0d1c36;--text:#f2f7ff;--muted:#96a9c8;--muted2:#b9c8e0;--green:#3df5a7;--green2:#a8ffd8;--blue:#5cc8ff;--line:#21406a;
---card-a:#0f2140f2;--card-b:#0a172ef7;--in-bg:#08142a;--in-line:#2c4d7c;--btn2-bg:#132a4d;--btn2-text:#e8f1ff;--btn2-line:#2c4d7c;--met-a:#132b50;--met-b:#0d1f3c;
---soc-glow:#0f6b63;--soc-a:#0c3346;--soc-b:#10224a;--soc-line:#3df5a755;--tv1-a:#0e4a4f;--tv1-b:#123463;--accent-text:#8dffd0;--sub-line:#2c5585;--sub-a:#0f2a4a;--sub-b:#0c1d38;--sub2-a:#102f4f;--sub2-b:#141f45}
-:root[data-theme="light"]{--bg:#eef4ff;--bg2:#f8fbff;--glow:#c4ddff;--panel:#fff;--text:#0c1a33;--muted:#50627f;--muted2:#5a6b88;--green:#00875a;--green2:#007a50;--blue:#0b69b7;--line:#d3e0f5;
---card-a:#fffffff7;--card-b:#f7faff;--in-bg:#fff;--in-line:#bdd0ee;--btn2-bg:#e8f0fd;--btn2-text:#132a52;--btn2-line:#c3d5f2;--met-a:#f3f7ff;--met-b:#e9f1fe;
---soc-glow:#bff0e0;--soc-a:#e4f8f1;--soc-b:#e3eeff;--soc-line:#00a77255;--tv1-a:#dcf7ec;--tv1-b:#dcebff;--accent-text:#00704a;--sub-line:#c6daf5;--sub-a:#edf4ff;--sub-b:#f6f9ff;--sub2-a:#eaf7f4;--sub2-b:#eaf0ff}
-body{font-family:Sora,system-ui,sans-serif}
-.big,.metric strong,.today-value strong,.range strong{font-variant-numeric:tabular-nums}
-.big{font-size:clamp(56px,14vw,86px);font-weight:800}
-.logo{background:linear-gradient(145deg,#3df5a7,#5cc8ff);box-shadow:0 0 26px #3df5a766}
-.btn{border-radius:99px}
-.btn:not(.secondary){background:linear-gradient(100deg,#3df5a7,#5cc8ff);color:#04162b}
-.theme-btn{border-radius:50%}
-.btn:active{transform:scale(.96)}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
-.soc{position:relative;isolation:isolate}
-.batt-body{border-radius:14px}
-/* Während des Ladens: umlaufendes Energielicht um die Batteriekarte */
-@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
-.soc:has(.batt.chg){border-color:transparent;box-shadow:0 0 34px #3df5a740}
-.soc:has(.batt.chg)::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:2.5px;pointer-events:none;
-background:conic-gradient(from var(--a),#3df5a710,#3df5a7,#5cc8ff,#3df5a710 55%,#3df5a710);
--webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:orbit 2.8s linear infinite}
-@keyframes orbit{to{--a:360deg}}
-@media(prefers-reduced-motion:reduce){.soc::after{animation:none!important}}
+/* Profi-Look: zum Zurücksetzen diesen ganzen style-Block löschen */
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap');
+:root{--bg:#090d12;--bg2:#0d131b;--glow:#10202b;--text:#f5f7fa;--muted:#8b97a7;--muted2:#aab5c3;--green:#32e6a1;--green2:#9ff5d2;--line:#1f2833;--card-a:#121922;--card-b:#10161e;--met-a:#0000;--met-b:#0000;--hair:#ffffff14;--hair2:#ffffff12;--btn2-bg:#1a232e;--btn2-text:#e9eef5;--btn2-line:#27323f;--in-bg:#0c1219;--in-line:#2a3644;--soc-line:#0000;--sub-line:#1f2833;--sub-a:#121922;--sub-b:#10161e;--sub2-a:#121922;--sub2-b:#10161e;--tv1-a:#0000;--tv1-b:#0000;--tv-bg:#ffffff07;--accent-text:#32e6a1;--track:#ffffff14;--shadow:none}
+:root[data-theme="light"]{--bg:#f2f4f7;--bg2:#f7f8fa;--glow:#e6f2ee;--text:#10161e;--muted:#667284;--muted2:#56616f;--green:#008f5d;--green2:#00774d;--line:#e2e6ec;--card-a:#fff;--card-b:#fff;--hair:#0000000f;--hair2:#00000010;--btn2-bg:#eef1f5;--btn2-text:#18212c;--btn2-line:#dde2e9;--in-bg:#fff;--in-line:#ccd4de;--sub-line:#e2e6ec;--sub-a:#fff;--sub-b:#fff;--sub2-a:#fff;--sub2-b:#fff;--tv-bg:#00000005;--accent-text:#00774d;--track:#00000012}
+body{font-family:Manrope,system-ui,sans-serif}
+.card{border-radius:20px}
+html:not(.widget) .big,.metric strong,.today-value strong,.range strong{font-variant-numeric:tabular-nums}
+.logo{background:var(--green);box-shadow:none}
+.btn{box-shadow:none}.btn:not(.secondary){background:var(--green);color:#04150e}
+.metrics{gap:0}.metric{border:0;border-radius:0;background:none}.metric+.metric{border-left:1px solid var(--hair);padding-left:16px}
+.soc{background:none;border:0;border-top:1px solid var(--hair);border-radius:0;padding:14px 2px 4px}
+html:not(.widget) .socrow{flex-wrap:wrap;gap:8px}
+html:not(.widget) .socrow>div:not(.batt){flex:1 1 100%}
+html:not(.widget) .big{font-size:clamp(56px,15vw,76px);font-weight:800;margin:2px 0}
+/* Batterie als schlanker Ladebalken mit 80-%-Marke */
+html:not(.widget) .soc .socrow .batt{width:100%!important;flex:1 1 100%!important;position:relative;margin-bottom:16px}
+html:not(.widget) .batt-nub,html:not(.widget) .batt-bolt{display:none}
+html:not(.widget) .batt-body{height:14px;border:0;padding:0;border-radius:99px}
+html:not(.widget) .batt-fill,html:not(.widget) .batt-fill:before{border-radius:99px}
+html:not(.widget) .batt-fill{box-shadow:none}.batt-fill:after{display:none}
+html:not(.widget) .batt.chg .batt-fill{box-shadow:0 0 16px var(--c1)}
+html:not(.widget) .batt:before{content:"";position:absolute;left:80%;top:-3px;width:2px;height:20px;background:var(--text);opacity:.55}
+html:not(.widget) .batt:after{content:"80 %";position:absolute;left:80%;top:19px;transform:translateX(-50%);white-space:nowrap;font-size:10px;color:var(--muted)}
+.range{background:none;border:0;border-top:1px solid var(--hair);border-radius:0;padding:12px 2px 0}
+.soc>.bar{display:none}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -699,62 +698,4 @@ $("carForce").onclick=()=>carRun($("carForce"),()=>carCall("/api/car-soc?force=1
 $("refresh").onclick=refresh;function wake(){if(!document.hidden&&currentUser){loadSolarNow(true);refresh()}}document.addEventListener("visibilitychange",wake);window.addEventListener("pageshow",e=>{if(e.persisted)wake()});window.addEventListener("online",wake);onAuthStateChanged(auth,startApp);
 </script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<style id="orbstyle">#orb{display:block;width:100%;height:300px;margin-top:8px;cursor:pointer;touch-action:manipulation}html.widget #orb{display:none}</style>
-<script id="orbscript">
-/* Energiekugel: zum Entfernen diesen Block und den Style "orbstyle" löschen */
-(function(){
-const host=document.getElementById("stations");if(!host)return;
-const cv=document.createElement("canvas");cv.id="orb";cv.setAttribute("role","img");host.before(cv);
-const g=cv.getContext("2d"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
-const num=t=>{const n=parseFloat(String(t||"").replace(",","."));return isFinite(n)?n:0};
-let d={soc:null,chg:false,sun:0,grid:0},level=0,parts=[],splash=0,last=0;
-function read(){
-  const f=host.querySelector(".batt-fill");
-  d.soc=f&&f.style.width?num(f.style.width):null;
-  d.chg=!!host.querySelector(".batt.chg,.status.blink");
-  d.sun=0;d.grid=0;
-  document.querySelectorAll("#sunBox .sun-col").forEach(c=>{
-    const k=c.querySelector(".cap"),v=num(c.querySelector("b")?.textContent);
-    if(k?.textContent==="Solar")d.sun=v;if(k?.textContent==="Netzbezug")d.grid=v;});
-  cv.setAttribute("aria-label",`Batterie ${d.soc===null?"unbekannt":Math.round(d.soc)+" %"}, Solar ${d.sun} kW, Netzbezug ${d.grid} kW`);
-}
-cv.onclick=()=>{splash=1};
-function draw(t){
-  requestAnimationFrame(draw);
-  if(document.hidden||!cv.clientWidth||t-last<(calm?1000:30))return;last=t;
-  const r=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
-  if(cv.width!==Math.round(w*r)){cv.width=w*r;cv.height=h*r}
-  g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);
-  const x=w/2,y=h/2,R=Math.min(w*.3,h*.38),s=calm?0:t/1000;
-  const text=getComputedStyle(document.body).color;
-  level+=((d.soc??0)-level)*.05;splash*=.95;
-  /* Energieströme: Sonne von links, Netz von rechts */
-  const add=(side,kw,col)=>{if(!calm&&kw>.05&&Math.random()<Math.min(.9,kw/6))parts.push({side,col,p:0,o:(Math.random()-.5)*110,v:.006+Math.random()*.006})};
-  if(d.chg){add(-1,d.sun,"#ffd34d");add(1,d.grid,"#5cc8ff")}
-  parts=parts.filter(q=>(q.p+=q.v)<1);
-  parts.forEach(q=>{const at=p=>[x+q.side*(w/2)*(1-p)+q.side*R*.8*p,y+q.o*(1-p)*(1-p)+Math.sin(p*9+q.o)*9*(1-p)];
-    const a=at(q.p),b=at(Math.max(0,q.p-.07));g.strokeStyle=q.col;g.lineWidth=1+3*q.p;g.lineCap="round";g.beginPath();g.moveTo(...b);g.lineTo(...a);g.stroke()});
-  /* Kugel mit Flüssigkeit = Batteriestand */
-  g.save();g.shadowColor=d.chg?"#3df5a7":"#5cc8ff66";g.shadowBlur=d.chg?36+Math.sin(s*3)*14:16;
-  g.fillStyle="#08162e";g.beginPath();g.arc(x,y,R,0,7);g.fill();g.restore();
-  g.save();g.beginPath();g.arc(x,y,R,0,7);g.clip();
-  const top=y+R-2*R*level/100;
-  [["#5cc8ff66",2.1,0],["#3df5a7dd",1.5,2]].forEach(([c,sp,off])=>{
-    g.fillStyle=c;g.beginPath();g.moveTo(x-R,y+R);
-    for(let i=-R;i<=R;i+=4)g.lineTo(x+i,top+Math.sin(i/28+s*sp+off)*(5+splash*18+(d.chg?3:0)));
-    g.lineTo(x+R,y+R);g.fill()});
-  if(d.chg&&!calm)for(let i=0;i<14;i++){const k=(s*.25+i*.137)%1,by=y+R-k*(y+R-top);
-    g.fillStyle="#ffffff88";g.beginPath();g.arc(x+Math.sin(i*7.3)*R*.7,by,1+i%3,0,7);g.fill()}
-  g.restore();
-  g.strokeStyle="#ffffff55";g.lineWidth=1.5;g.beginPath();g.arc(x,y,R,0,7);g.stroke();
-  g.textAlign="center";g.textBaseline="middle";
-  g.font=`800 ${R*.5}px Sora,system-ui`;g.lineWidth=5;g.strokeStyle="#04101fcc";
-  const label=d.soc===null?"–":Math.round(level)+" %";g.strokeText(label,x,y);g.fillStyle="#fff";g.fillText(label,x,y);
-  g.font="600 12px Sora,system-ui";g.fillStyle=text;
-  g.textAlign="left";g.fillText(`Solar ${d.sun.toFixed(1)} kW`,2,h-10);
-  g.textAlign="right";g.fillText(`Netz ${d.grid.toFixed(1)} kW`,w-2,h-10);
-}
-read();setInterval(read,1500);requestAnimationFrame(draw);
-})();
-</script>
 </body></html>
