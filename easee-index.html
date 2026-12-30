@@ -171,6 +171,11 @@ html.widget .studio{display:none}
 html.widget #appPanel>.card{background:none;border:0;box-shadow:none}
 .studio img{display:block;width:min(100%,340px);height:auto;margin:0 auto;background:#fff;border-radius:16px;padding:6px;border:1px solid var(--line)}.studio span{display:block;margin-top:8px}
 </style>
+<style>
+#liveMsg.lamp{display:none}
+div:has(>#monthLoad),div:has(>#toggleSolarChart){display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:6px!important;align-items:stretch!important}
+#monthLoad,#monthReload,#toggleMonthChart,#toggleSolarChart,#toggleMonthTable{flex:1 1 0!important;width:auto!important;min-width:0!important;margin:0!important;padding:7px 8px!important;font-size:12px!important;line-height:1.25;border-radius:9px;box-shadow:none}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -488,7 +493,7 @@ function renderMonths(){
   if(!siteId)return;
   $("todayWho").innerHTML=todayWhoHtml(todayItems);
   if($("whoBadge"))$("whoBadge").outerHTML=whoHtml();
-  const list=lastMonths(6).map(x=>({...x,d:read(mKey(x))}));
+  const list=lastMonths(6).map(x=>({...x,d:read(mKey(x))})).filter(x=>x.cur||!x.d||sumKeys(x.d)>0); /* leere Monate ausblenden */
   if(!list.some(x=>x.d)){out.innerHTML='<div class="empty" style="padding:14px 0">Noch nicht geladen. Tippe auf «Monate laden».</div>';return}
   const tot={};
   list.forEach(x=>x.d&&Object.entries(x.d.byKey||{}).forEach(([k,v])=>{tot[k]=(tot[k]||0)+Number(v||0)}));
